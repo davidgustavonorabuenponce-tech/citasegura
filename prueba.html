@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CitaSegura · Prueba guiada</title>
+<style>
+:root{--ink:#0B3C3F;--teal:#00808F;--mint:#E3F6F2;--line:#C9D9DA;--muted:#4A5B5C;--err:#B42318}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",system-ui,Roboto,Arial,sans-serif;font-size:18px;line-height:1.45;color:var(--ink);background:#EEF4F4}
+.wrap{max-width:520px;margin:0 auto;background:#fff;min-height:100vh}
+header{background:var(--ink);color:#fff;padding:12px 16px;font-weight:700}
+.box{padding:14px 16px}h1{font-size:1.4rem;margin:4px 0 8px}h2{font-size:1.15rem;margin:10px 0 6px}
+p{margin:0 0 10px}.muted{color:var(--muted);font-size:1rem}
+.btn{display:block;width:100%;min-height:52px;margin:8px 0;border-radius:12px;border:2px solid var(--teal);background:var(--teal);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.btn.sec{background:#fff;color:var(--teal)}.btn.err{background:#fff;color:var(--err);border-color:var(--err)}
+.btn[disabled]{background:#DCE5E6;border-color:#DCE5E6;color:#3F5153}
+label.chk{display:flex;gap:10px;align-items:flex-start;padding:10px;border:2px solid var(--line);border-radius:12px;margin:8px 0}
+label.chk input{width:26px;height:26px;flex:0 0 26px}
+select,textarea{width:100%;font:inherit;padding:10px;border:2px solid #7E9A9C;border-radius:10px}
+.task{background:var(--mint);border:2px solid #00A896;border-radius:12px;padding:10px 12px;margin:6px 0}
+.bar{font-size:1rem;font-weight:700;color:var(--muted)}
+iframe{width:100%;height:72vh;border:0;border-top:3px solid var(--ink);display:block}
+.scale{display:flex;gap:6px;margin:6px 0 12px}.scale label{flex:1;text-align:center;border:2px solid #7E9A9C;border-radius:10px;padding:8px 0;font-weight:700;cursor:pointer}
+.scale input{position:absolute;opacity:0}.scale input:checked+span{color:#fff}.scale label:has(input:checked){background:var(--teal);border-color:var(--teal)}
+.q{border-bottom:1px solid var(--line);padding:8px 0}.q p{margin:0 0 4px;font-size:1rem}
+pre{white-space:pre-wrap;background:#F3F7F7;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:.95rem}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>CitaSegura · Prueba guiada (≈ 8 min)</header>
+<div id="v" class="box"></div>
+<iframe id="app" class="hide" title="Prototipo CitaSegura"></iframe>
+</div>
+<script>
+(function () {
+'use strict';
+var LOG = 'citasegura_logs_v3';
+var T = {
+T1: { r: '#/inicio', ok: 'booking_confirmed', s: 'Tienes dolor de muela. Agenda una cita de urgencia para HOY en la sede San Juan de Miraflores. Usa un nombre inventado y el celular de prueba 987 654 321.' },
+T2: { r: '#/whatsapp', ok: 'wa_confirm', s: 'Te llegó un recordatorio de tu cita por WhatsApp (es una simulación). Avisa a la clínica que sí vas a ir.' },
+T4: { r: '#/mis-citas', ok: 'reprogram_confirmed', s: 'Ya no puedes ir a tu cita. Cámbiala para otro día que te convenga.' },
+T3: { r: '#/inicio', ok: 'call_requested', s: 'Imagina que prefieres no agendar por el celular. Consigue que una persona de la clínica te llame por la mañana (usa el celular de prueba 987 654 321).' },
+T5: { r: '#/recepcion', ok: 'panel_confirm_pending', s: 'Trabajas en recepción. Busca a un paciente de HOY que todavía no confirmó, llámalo (simulado) y registra que sí asistirá.' }
+};
+var SUS = ['Creo que me gustaría usar este sistema con frecuencia.', 'Encontré el sistema innecesariamente complejo.', 'Pensé que el sistema era fácil de usar.', 'Creo que necesitaría ayuda de una persona con conocimientos técnicos para usarlo.', 'Las funciones del sistema estaban bien integradas.', 'Había demasiada inconsistencia en el sistema.', 'La mayoría de las personas aprendería muy rápido a usarlo.', 'Encontré el sistema muy difícil de usar.', 'Me sentí muy seguro/a usando el sistema.', 'Necesité aprender muchas cosas antes de poder usarlo.'];
+var st = { code: 'P-' + String(Math.floor(1000 + Math.random() * 9000)), perfil: '', plan: [], i: 0, res: [], sus: [], fin: '' };
+var v = document.getElementById('v'), fr = document.getElementById('app'), timer = null, t0 = 0, loaded = false;
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function logs() { try { return (JSON.parse(localStorage.getItem(LOG)) || {}).events || []; } catch (e) { return []; } }
+function scale(name) { var h = '<div class="scale">'; for (var k = 1; k <= 5; k++) h += '<label><input type="radio" name="' + name + '" value="' + k + '"><span>' + k + '</span></label>'; return h + '</div>'; }
+function val(name) { var e = document.querySelector('input[name="' + name + '"]:checked'); return e ? Number(e.value) : null; }
+function intro() {
+v.innerHTML = '<h1>Gracias por ayudarme</h1><p>Vas a probar un prototipo de una clínica dental <b>ficticia</b> (trabajo de la universidad). No te evaluamos a ti: evaluamos el diseño.</p>' +
+'<p class="muted">Harás 4 tareas cortas y responderás 10 preguntas. Al final te aparecerá un botón para enviarme tus resultados por WhatsApp. No escribas datos reales: usa nombres inventados y el celular 987 654 321.</p>' +
+'<h2>¿Cuál es tu perfil?</h2><select id="pf"><option value="">— elegir —</option><option>Joven 18–35</option><option>Adulto 36–49</option><option>Adulto 50+</option><option>Recepción / atención al público</option></select>' +
+'<label class="chk"><input type="checkbox" id="ck"><span class="muted">Acepto participar de forma voluntaria y anónima. Mis respuestas se usarán solo para el informe del curso.</span></label>' +
+'<button class="btn" id="go" disabled>Empezar</button>';
+var pf = document.getElementById('pf'), ck = document.getElementById('ck'), go = document.getElementById('go');
+function upd() { go.disabled = !(pf.value && ck.checked); }
+pf.onchange = upd; ck.onchange = upd;
+go.onclick = function () { st.perfil = pf.value; st.plan = /Recep/.test(st.perfil) ? ['T5', 'T1'] : ['T1', 'T2', 'T4', 'T3']; task(); };
+}
+function task() {
+var id = st.plan[st.i], t = T[id];
+fr.classList.add('hide');
+v.innerHTML = '<p class="bar">Tarea ' + (st.i + 1) + ' de ' + st.plan.length + '</p><div class="task">' + esc(t.s) + '</div>' +
+'<p class="muted">Cuando pulses «Empezar tarea», el prototipo aparece abajo. Hazlo como lo harías normalmente; la tarea se marca sola cuando la terminas.</p><button class="btn" id="st">Empezar tarea</button>';
+document.getElementById('st').onclick = function () { start(id); };
+}
+function start(id) {
+var t = T[id];
+t0 = Date.now();
+if (!loaded) { fr.src = 'index.html?prueba=0' + t.r; loaded = true; } else { fr.contentWindow.location.hash = t.r; }
+fr.classList.remove('hide');
+v.innerHTML = '<p class="bar">Tarea ' + (st.i + 1) + ' en curso</p><div class="task">' + esc(t.s) + '</div><button class="btn err" id="no">No pude terminarla</button>';
+document.getElementById('no').onclick = function () { done(id, 'fracaso'); };
+clearInterval(timer);
+timer = setInterval(function () {
+var ev = logs().filter(function (e) { return Date.parse(e.timestamp_iso) >= t0; });
+if (ev.some(function (e) { return e.event === t.ok; })) done(id, 'exito');
+else if (Date.now() - t0 > 240000) done(id, 'fracaso (tiempo)');
+}, 500);
+}
+function done(id, r) {
+clearInterval(timer);
+var ev = logs().filter(function (e) { return Date.parse(e.timestamp_iso) >= t0; });
+var row = { tarea: id, resultado: r, tiempo_s: Math.round((Date.now() - t0) / 100) / 10,
+clics: ev.filter(function (e) { return e.event === 'click' || e.event === 'select'; }).length,
+errores: ev.filter(function (e) { return /^(error|validation_error|blocked_action)$/.test(e.event); }).length };
+fr.classList.add('hide');
+v.innerHTML = '<h2>' + (r === 'exito' ? '✓ Tarea completada' : 'Tarea terminada') + '</h2><p>Del 1 (muy difícil) al 5 (muy fácil), ¿qué tan fácil fue?</p>' + scale('f') +
+'<p class="muted">¿Algo te confundió o te gustó? (opcional)</p><textarea id="cm" rows="3"></textarea><button class="btn" id="nx" disabled>Siguiente</button>';
+var nx = document.getElementById('nx');
+v.querySelectorAll('input[name="f"]').forEach(function (e) { e.onchange = function () { nx.disabled = false; }; });
+nx.onclick = function () { row.facilidad = val('f'); row.comentario = document.getElementById('cm').value.trim(); st.res.push(row); st.i++; if (st.i < st.plan.length) task(); else sus(); };
+}
+function sus() {
+var h = '<h2>Últimas 10 preguntas</h2><p class="muted">1 = totalmente en desacuerdo · 5 = totalmente de acuerdo</p>';
+SUS.forEach(function (q, k) { h += '<div class="q"><p>' + (k + 1) + '. ' + q + '</p>' + scale('s' + k) + '</div>'; });
+h += '<h2>¿Qué cambiarías primero?</h2><textarea id="fn" rows="3"></textarea><button class="btn" id="ok">Ver mis resultados</button><p class="muted" id="msg"></p>';
+v.innerHTML = h; window.scrollTo(0, 0);
+document.getElementById('ok').onclick = function () {
+var a = SUS.map(function (q, k) { return val('s' + k); });
+if (a.some(function (x) { return x === null; })) { document.getElementById('msg').textContent = 'Falta responder alguna de las 10 preguntas.'; return; }
+st.sus = a; st.fin = document.getElementById('fn').value.trim(); result();
+};
+}
+function susScore(a) { var s = 0; a.forEach(function (x, k) { s += k % 2 === 0 ? x - 1 : 5 - x; }); return s * 2.5; }
+function result() {
+var sc = susScore(st.sus);
+var txt = 'CitaSegura · prueba ' + st.code + ' · ' + st.perfil + '\n' + st.res.map(function (r) {
+return r.tarea + ': ' + r.resultado + ' · ' + r.tiempo_s + ' s · ' + r.errores + ' errores · ' + r.clics + ' clics · facilidad ' + r.facilidad + (r.comentario ? ' · «' + r.comentario + '»' : '');
+}).join('\n') + '\nSUS: ' + sc + ' (respuestas ' + st.sus.join(',') + ')' + (st.fin ? '\nCambiaría: «' + st.fin + '»' : '');
+v.innerHTML = '<h1>¡Gracias!</h1><p>Envíame este resumen (es anónimo):</p><pre>' + esc(txt) + '</pre>' +
+'<a class="btn" style="text-align:center;line-height:52px;text-decoration:none" href="https://wa.me/?text=' + encodeURIComponent(txt) + '" target="_blank" rel="noopener">Enviar por WhatsApp</a>' +
+'<button class="btn sec" id="cp">Copiar resultados</button>';
+document.getElementById('cp').onclick = function () { try { navigator.clipboard.writeText(txt); this.textContent = 'Copiado ✓'; } catch (e) { } };
+try { localStorage.setItem('citasegura_prueba_' + st.code, txt); } catch (e) { }
+}
+intro();
+})();
+</script>
+</body>
+</html>
