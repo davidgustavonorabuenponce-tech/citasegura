@@ -1,0 +1,1368 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CitaSegura · Prototipo MVP</title>
+<meta name="description" content="Prototipo interactivo (MVP) de CitaSegura para la Clínica Dental Sonrisas del Sur. Caso académico simulado: la clínica es ficticia y no se envían datos a ningún servidor.">
+<meta name="theme-color" content="#0B3C3F">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwQjNDM0YiLz48cGF0aCBkPSJNMjAgMThjLTUgMC04IDQtOCAxMCAwIDcgNCAxMCA1IDE4IDEgNSA2IDUgNyAwbDItOGMxLTMgMy0zIDQgMGwyIDhjMSA1IDYgNSA3IDAgMS04IDUtMTEgNS0xOCAwLTYtMy0xMC04LTEwLTQgMC02IDItOCAycy00LTItOC0yeiIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9IjQ2IiBjeT0iNDYiIHI9IjExIiBmaWxsPSIjMDBBODk2Ii8+PHBhdGggZD0iTTQxIDQ2bDQgNCA3LTgiIHN0cm9rZT0iIzBCM0MzRiIgc3Ryb2tlLXdpZHRoPSIzLjUiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPgo=" type="image/svg+xml">
+<style>
+:root {
+--ink: #0B3C3F;
+--teal: #00808F;
+--teal-dark: #006B78;
+--mint: #00A896;
+--mint-tint: #E3F6F2;
+--teal-tint: #E6F2F3;
+--bg: #EEF4F4;
+--surface: #FFFFFF;
+--line: #C9D9DA;
+--muted: #4A5B5C;
+--error: #B42318;
+--error-tint: #FEF3F2;
+--warn-ink: #6B4200;
+--warn-tint: #FFF1CC;
+--info-ink: #1F3A8A;
+--info-tint: #E8EEFF;
+--radius: 14px;
+--focus: 0 0 0 3px #FFFFFF, 0 0 0 6px #0B3C3F;
+--font: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html { font-size: 100%; -webkit-text-size-adjust: 100%; }
+body {
+margin: 0;
+font-family: var(--font);
+font-size: 1.125rem;
+line-height: 1.5;
+color: var(--ink);
+background: var(--bg);
+}
+@media (prefers-reduced-motion: reduce) {
+* { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+a { color: var(--teal-dark); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible { outline: none; box-shadow: var(--focus); border-radius: 10px; }
+.app {
+max-width: 480px;
+min-height: 100vh;
+margin: 0 auto;
+background: var(--surface);
+display: flex;
+flex-direction: column;
+}
+.app.wide { max-width: 1120px; }
+@media (min-width: 560px) {
+body { padding: 24px 16px; }
+.app { min-height: calc(100vh - 48px); border-radius: 22px; box-shadow: 0 10px 40px rgba(11,60,63,.16); overflow: hidden; }
+}
+html.captura body { padding: 0; }
+html.captura .app:not(.wide) { max-width: none; border-radius: 0; box-shadow: none; min-height: 100vh; }
+.topbar {
+display: flex; align-items: center; gap: 8px;
+min-height: 64px; padding: 8px 12px;
+background: var(--ink); color: #fff;
+}
+.topbar .title { font-size: 1.125rem; font-weight: 700; margin: 0; flex: 1; }
+.topbar .brand { font-weight: 700; font-size: 1.0625rem; letter-spacing: .2px; }
+.topbar .brand small { display: block; font-weight: 400; font-size: 1rem; opacity: .92; }
+.icon-btn {
+width: 48px; height: 48px; flex: 0 0 48px;
+display: inline-flex; align-items: center; justify-content: center;
+border: 2px solid rgba(255,255,255,.55); border-radius: 50%;
+background: transparent; color: #fff; cursor: pointer; font-size: 1.5rem;
+}
+.icon-btn:hover { background: rgba(255,255,255,.12); }
+.logo-badge { width: 40px; height: 40px; border-radius: 10px; flex: 0 0 40px; }
+.content { padding: 20px 20px 8px; flex: 1; }
+h1 { font-size: 1.625rem; line-height: 1.25; margin: 4px 0 8px; }
+h1:focus, h1:focus-visible, h1[tabindex]:focus-visible { outline: none; box-shadow: none; }
+h2 { font-size: 1.25rem; margin: 22px 0 10px; }
+h3 { font-size: 1.125rem; margin: 16px 0 8px; }
+p { margin: 0 0 12px; }
+.lead { color: var(--muted); font-size: 1.125rem; }
+.muted { color: var(--muted); }
+.small { font-size: 1rem; }
+.stack > * + * { margin-top: 12px; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.progress { margin: 0 0 14px; }
+.progress-label { display: flex; justify-content: space-between; font-size: 1rem; font-weight: 600; color: var(--muted); }
+.progress-track { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
+.progress-track span { height: 8px; border-radius: 8px; background: #D5E3E4; }
+.progress-track span.done { background: var(--teal); }
+.btn {
+display: flex; align-items: center; justify-content: center; gap: 10px;
+width: 100%; min-height: 56px; padding: 12px 18px;
+border-radius: var(--radius); border: 2px solid transparent;
+font: inherit; font-weight: 700; font-size: 1.125rem; text-decoration: none; cursor: pointer;
+transition: transform .06s ease, background .15s ease;
+}
+.btn:active { transform: scale(.99); }
+.btn-primary { background: var(--teal); color: #fff; }
+.btn-primary:hover { background: var(--teal-dark); }
+.btn-secondary { background: #fff; color: var(--teal-dark); border-color: var(--teal); }
+.btn-secondary:hover { background: var(--teal-tint); }
+.btn-danger { background: #fff; color: var(--error); border-color: var(--error); }
+.btn-danger-solid { background: var(--error); color: #fff; }
+.btn-ghost { background: transparent; color: var(--teal-dark); border-color: transparent; text-decoration: underline; min-height: 48px; }
+.btn[aria-disabled="true"] { background: #DCE5E6; color: #3F5153; border-color: #DCE5E6; cursor: not-allowed; }
+.btn-sm { min-height: 48px; width: auto; padding: 8px 14px; font-size: 1rem; }
+.call-cta {
+display: flex; align-items: center; gap: 14px; text-align: left;
+width: 100%; min-height: 76px; padding: 14px 16px;
+background: var(--mint-tint); color: var(--ink);
+border: 2px dashed var(--ink); border-radius: var(--radius);
+font: inherit; cursor: pointer;
+}
+.call-cta:hover { background: #D2EFE9; }
+.call-cta .ico { width: 48px; height: 48px; flex: 0 0 48px; border-radius: 50%; background: var(--mint); display: flex; align-items: center; justify-content: center; }
+.call-cta strong { display: block; font-size: 1.1875rem; }
+.call-cta span.sub { display: block; font-size: 1rem; color: var(--muted); }
+.guide { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--teal-tint); font-size: 1rem; font-weight: 600; }
+.guide.ok { background: var(--mint-tint); }
+.guide.shake { animation: shake .35s ease; outline: 2px solid var(--ink); }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+fieldset { border: 0; padding: 0; margin: 0 0 18px; }
+legend { font-weight: 700; font-size: 1.1875rem; margin-bottom: 10px; padding: 0; }
+.field { margin-bottom: 16px; }
+.field label { display: block; font-weight: 700; margin-bottom: 6px; }
+.field .hint { display: block; font-size: 1rem; color: var(--muted); margin: -2px 0 6px; }
+.input {
+width: 100%; min-height: 54px; padding: 10px 14px;
+font: inherit; font-size: 1.125rem; color: var(--ink);
+border: 2px solid #7E9A9C; border-radius: 12px; background: #fff;
+}
+.input[aria-invalid="true"] { border-color: var(--error); background: var(--error-tint); }
+.field-error { display: flex; gap: 6px; align-items: flex-start; color: var(--error); font-weight: 600; font-size: 1rem; margin-top: 6px; }
+.field-error[hidden] { display: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.chip { position: relative; }
+.chip input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.chip span {
+display: inline-flex; align-items: center; gap: 6px;
+min-height: 48px; padding: 10px 16px; border-radius: 999px;
+border: 2px solid #7E9A9C; background: #fff; font-weight: 600; font-size: 1rem;
+}
+.chip input:checked + span { background: var(--teal); border-color: var(--teal); color: #fff; }
+.chip input:checked + span::before { content: "✓"; font-weight: 800; }
+.chip input:focus-visible + span { box-shadow: var(--focus); }
+.option-list { display: grid; gap: 10px; }
+.option { position: relative; }
+.option input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.option .box {
+display: flex; align-items: center; gap: 12px;
+min-height: 60px; padding: 12px 14px;
+border: 2px solid #7E9A9C; border-radius: 12px; background: #fff;
+}
+.option .radio { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--ink); flex: 0 0 24px; display: flex; align-items: center; justify-content: center; }
+.option input:checked + .box { border-color: var(--teal); background: var(--teal-tint); }
+.option input:checked + .box .radio::after { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--teal); }
+.option input:checked + .box .tag-sel { display: inline-block; }
+.option input:focus-visible + .box { box-shadow: var(--focus); }
+.option .tag-sel { display: none; margin-left: auto; font-size: 1rem; font-weight: 700; color: var(--teal-dark); }
+.option .sub { display: block; font-size: 1rem; color: var(--muted); }
+.check { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border: 2px solid #7E9A9C; border-radius: 12px; cursor: pointer; }
+.check input { width: 28px; height: 28px; flex: 0 0 28px; margin: 2px 0 0; accent-color: var(--teal); }
+.check.is-checked { border-color: var(--teal); background: var(--teal-tint); }
+.legend-row { display: flex; gap: 16px; flex-wrap: wrap; font-size: 1rem; color: var(--muted); margin: 4px 0 12px; }
+.legend-row .sw { display: inline-block; width: 18px; height: 18px; border-radius: 4px; vertical-align: -3px; margin-right: 6px; border: 2px solid #7E9A9C; background: #fff; }
+.legend-row .sw.busy { background: #E3E8E8; border-style: dashed; }
+.legend-row .sw.sel { background: var(--teal); border-color: var(--teal); }
+.slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.slot {
+min-height: 64px; border-radius: 12px; border: 2px solid #7E9A9C; background: #fff;
+font: inherit; font-weight: 700; font-size: 1.125rem; color: var(--ink); cursor: pointer;
+display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15;
+}
+.slot small { font-size: 1rem; font-weight: 600; }
+.slot.busy { background: #E3E8E8; border-style: dashed; color: #3F5153; cursor: not-allowed; }
+.slot.busy .t { text-decoration: line-through; }
+.slot.selected { background: var(--teal); border-color: var(--teal); color: #fff; }
+.slot.suggested { border-color: var(--mint); border-width: 3px; }
+.alert { display: flex; gap: 10px; padding: 12px 14px; border-radius: 12px; margin: 0 0 14px; font-size: 1rem; }
+.alert .a-ico { font-size: 1.25rem; line-height: 1.2; }
+.alert-error { background: var(--error-tint); color: var(--error); border: 2px solid var(--error); }
+.alert-error strong { color: var(--error); }
+.alert-info { background: var(--info-tint); color: var(--info-ink); border: 2px solid #9DB0F0; }
+.alert-ok { background: var(--mint-tint); color: var(--ink); border: 2px solid var(--mint); }
+.alert-warn { background: var(--warn-tint); color: var(--warn-ink); border: 2px solid #E0B04C; }
+.note { display: flex; gap: 10px; padding: 12px 14px; background: var(--teal-tint); border-radius: 12px; font-size: 1rem; }
+.card { border: 2px solid var(--line); border-radius: var(--radius); padding: 14px 16px; background: #fff; }
+.card + .card { margin-top: 12px; }
+.summary { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; }
+.summary dt { color: var(--muted); font-size: 1rem; }
+.summary dd { margin: 0; font-weight: 700; text-align: right; }
+.success-mark { width: 88px; height: 88px; border-radius: 50%; background: var(--mint); display: flex; align-items: center; justify-content: center; margin: 8px auto 10px; }
+.center { text-align: center; }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 1rem; font-weight: 700; white-space: nowrap; border: 1.5px solid transparent; }
+.b-ok { background: var(--mint-tint); color: var(--ink); border-color: var(--mint); }
+.b-pend { background: var(--warn-tint); color: var(--warn-ink); border-color: #E0B04C; }
+.b-info { background: var(--info-tint); color: var(--info-ink); border-color: #9DB0F0; }
+.b-off { background: #EEF0F0; color: #3F5153; border-color: #B8C4C5; }
+.b-err { background: var(--error-tint); color: var(--error); border-color: var(--error); }
+.wa-sim-label { background: var(--warn-tint); color: var(--warn-ink); padding: 8px 14px; font-size: 1rem; font-weight: 600; }
+.wa { background: #E7DED3; padding: 16px 12px; flex: 1; }
+.wa-top { background: #075E54; }
+.bubble { max-width: 88%; padding: 10px 12px; border-radius: 12px; margin-bottom: 10px; font-size: 1.0625rem; box-shadow: 0 1px 1px rgba(0,0,0,.12); }
+.bubble.in { background: #fff; border-top-left-radius: 4px; }
+.bubble.out { background: #D9FDD3; margin-left: auto; border-top-right-radius: 4px; }
+.bubble .meta { display: block; font-size: 1rem; color: #4A5B5C; margin-top: 6px; }
+.bubble.sys { max-width: 100%; background: #FFF6D6; color: var(--warn-ink); text-align: center; margin: 12px auto; font-size: 1rem; }
+.wa-actions { display: grid; gap: 8px; max-width: 88%; }
+.wa-btn { min-height: 52px; border-radius: 12px; border: 0; background: #fff; color: #0A6E63; font: inherit; font-weight: 700; cursor: pointer; box-shadow: 0 1px 1px rgba(0,0,0,.15); }
+.wa-btn.danger { color: var(--error); }
+.sim-controls { margin: 14px 0 0; padding: 12px; border: 2px dashed #8A6D2B; border-radius: 12px; background: #FFFBEF; }
+.sim-controls h2 { margin: 0 0 6px; font-size: 1rem; text-transform: uppercase; letter-spacing: .4px; color: var(--warn-ink); }
+.panel-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 14px 20px; background: var(--ink); color: #fff; }
+.panel-top h1 { color: #fff; font-size: 1.375rem; margin: 0; flex: 1 1 320px; }
+.panel-top .pill { border: 2px solid rgba(255,255,255,.6); border-radius: 999px; padding: 4px 12px; font-size: 1rem; }
+.panel-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; padding: 14px 20px 0; }
+.panel-bar label { font-weight: 700; font-size: 1rem; display: block; margin-bottom: 4px; }
+.select { min-height: 48px; padding: 8px 12px; font: inherit; font-size: 1rem; border: 2px solid #7E9A9C; border-radius: 10px; background: #fff; color: var(--ink); }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 14px 20px; }
+.kpi { border: 2px solid var(--line); border-radius: 14px; padding: 12px; text-align: center; background: #F7FAFA; }
+.kpi .n { display: block; font-size: 2rem; font-weight: 800; line-height: 1.1; }
+.kpi .l { font-size: 1rem; font-weight: 600; color: var(--muted); }
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 20px 10px; }
+.tab { min-height: 48px; padding: 8px 14px; border-radius: 999px; border: 2px solid #7E9A9C; background: #fff; font: inherit; font-size: 1rem; font-weight: 700; color: var(--ink); cursor: pointer; }
+.tab[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.table-wrap { padding: 0 20px 12px; }
+table.agenda { width: 100%; border-collapse: collapse; font-size: 1rem; }
+table.agenda th { text-align: left; padding: 10px 8px; border-bottom: 2px solid var(--ink); position: sticky; top: 0; background: #fff; }
+table.agenda td { padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+table.agenda tr.is-diego td { background: #F0FAF7; }
+table.agenda tr.is-pend td { background: #FFFBEF; }
+.panel-foot { padding: 4px 20px 16px; color: var(--muted); font-size: 1rem; }
+@media (max-width: 760px) {
+.kpis { grid-template-columns: repeat(2, 1fr); }
+table.agenda thead { display: none; }
+table.agenda, table.agenda tbody, table.agenda tr, table.agenda td { display: block; width: 100%; }
+table.agenda tr { border: 2px solid var(--line); border-radius: 12px; margin-bottom: 10px; padding: 6px 10px; }
+table.agenda td { border: 0; padding: 4px 0; display: flex; justify-content: space-between; gap: 10px; }
+table.agenda td::before { content: attr(data-label); font-weight: 700; color: var(--muted); }
+}
+.map-level { border-left: 4px solid var(--teal); padding-left: 12px; margin: 12px 0 18px; }
+.map-level h2 { margin-top: 0; }
+.map-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.map-list a { display: block; padding: 10px 12px; border: 2px solid var(--line); border-radius: 10px; text-decoration: none; font-weight: 600; }
+.map-list a:hover { border-color: var(--teal); background: var(--teal-tint); }
+.map-list .lvl3 { margin-left: 18px; }
+.footer { padding: 14px 20px 18px; border-top: 1px solid var(--line); font-size: 1rem; color: var(--muted); background: #F7FAFA; }
+.footer a { margin-right: 14px; }
+.footer .ver { cursor: default; user-select: none; }
+.modal-backdrop { position: fixed; inset: 0; background: rgba(11,60,63,.55); display: flex; align-items: flex-end; justify-content: center; z-index: 50; padding: 12px; }
+@media (min-width: 560px) { .modal-backdrop { align-items: center; } }
+.modal { background: #fff; border-radius: 18px; padding: 20px; width: 100%; max-width: 460px; max-height: 92vh; overflow: auto; }
+.modal h2 { margin-top: 0; }
+.modal .stack { margin-top: 12px; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); max-width: 92vw; background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 12px; font-weight: 600; z-index: 60; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.toast.show { opacity: 1; }
+.mod-fab { position: fixed; right: 14px; bottom: 14px; z-index: 40; min-height: 48px; padding: 8px 14px; border-radius: 999px; border: 2px solid #fff; background: #6B4200; color: #fff; font: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.25); }
+.task-pill { position: fixed; left: 12px; top: 12px; z-index: 40; background: #6B4200; color: #fff; border-radius: 999px; padding: 4px 12px; font-size: 1rem; font-weight: 700; }
+.mod table { width: 100%; border-collapse: collapse; font-size: 1rem; }
+.mod th, .mod td { border-bottom: 1px solid var(--line); padding: 6px 4px; text-align: left; }
+.mod .timer { font-size: 1.75rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.mod .scenario { background: var(--warn-tint); color: var(--warn-ink); padding: 10px 12px; border-radius: 10px; font-size: 1rem; }
+</style>
+</head>
+<body>
+<noscript>
+<p style="padding:16px;font-size:18px">Este prototipo necesita JavaScript activado.</p>
+</noscript>
+<div id="app" class="app" aria-live="off"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="modal-root"></div>
+<script>
+(function () {
+'use strict';
+const $ = (sel, root) => (root || document).querySelector(sel);
+const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = {
+get(k, d) { try { const v = window.localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+set(k, v) { try { window.localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* almacenamiento no disponible */ } },
+del(k) { try { window.localStorage.removeItem(k); } catch (e) { /* noop */ } }
+};
+const params = new URLSearchParams(window.location.search);
+const SNAP = params.get('snap');
+const VERSION = 'v3.0 · PROY';
+const pad = (n) => String(n).padStart(2, '0');
+const firstName = (full) => (String(full || '').trim().split(/\s+/)[0] || 'paciente');
+const maskPhone = (p) => { const s = String(p || ''); return s.length >= 9 ? s[0] + '** *** ' + s.slice(-3) : '— — —'; };
+const fmtPhone = (p) => { const s = String(p || '').replace(/\D/g, ''); return s.replace(/(\d{3})(\d{3})(\d{0,3})/, '$1 $2 $3').trim(); };
+function mulberry32(a) { return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const ICON = {
+back: '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+phone: '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.6a1 1 0 01-.25 1z" fill="#0B3C3F"/></svg>',
+check: '<svg width="48" height="48" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" stroke="#0B3C3F" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+lock: '<span aria-hidden="true">🔒</span>',
+warn: '<span class="a-ico" aria-hidden="true">⚠️</span>',
+info: '<span class="a-ico" aria-hidden="true">ℹ️</span>',
+ok: '<span class="a-ico" aria-hidden="true">✅</span>'
+};
+const SEDES = [
+{ id: 'sjm', name: 'San Juan de Miraflores' },
+{ id: 'vmt', name: 'Villa María del Triunfo' },
+{ id: 'cho', name: 'Chorrillos' }
+];
+const SERVICIOS = [
+{ id: 'general', name: 'Odontología general' },
+{ id: 'orto', name: 'Ortodoncia' },
+{ id: 'estetica', name: 'Estética dental' },
+{ id: 'urgencia', name: 'Urgencia / dolor' }
+];
+const sedeName = (id) => (SEDES.find((s) => s.id === id) || {}).name || '';
+const servName = (id) => (SERVICIOS.find((s) => s.id === id) || {}).name || '';
+const SLOTS = ['09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:00', '12:30', '15:00', '15:30', '16:00', '16:30'];
+const BASE_OCC = [
+['09:30', '11:30', '12:30', '15:30'],
+['09:00', '10:00', '12:00', '16:00'],
+['10:30', '11:00', '15:00'],
+['09:30', '12:00', '16:30'],
+['09:00', '09:30', '10:00', '15:30']
+];
+const TRAP = { day: 'd0', time: '11:00' }; // horario que "otra persona" reserva justo antes (estado de error H-4)
+const DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+const DIAS_L = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'set', 'oct', 'nov', 'dic'];
+const MESES_L = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'setiembre', 'octubre', 'noviembre', 'diciembre'];
+const CLINIC_PHONE = '(01) 555 0123';
+function buildDays() {
+const out = [];
+const fixed = /^\d{4}-\d{2}-\d{2}$/.test(params.get('hoy') || '') ? params.get('hoy').split('-').map(Number) : null;
+const d = fixed ? new Date(fixed[0], fixed[1] - 1, fixed[2]) : new Date(); d.setHours(0, 0, 0, 0);
+let i = 0;
+while (out.length < 5 && i < 10) {
+if (d.getDay() !== 0) {
+const rel = i === 0 ? 'hoy' : (i === 1 ? 'mañana' : '');
+out.push({
+key: 'd' + out.length,
+label: i === 0 ? 'Hoy' : (i === 1 ? 'Mañana' : DIAS[d.getDay()]),
+short: d.getDate() + ' ' + MESES[d.getMonth()],
+long: (rel ? rel + ', ' : '') + DIAS_L[d.getDay()] + ' ' + d.getDate() + ' de ' + MESES_L[d.getMonth()],
+rel: rel
+});
+}
+d.setDate(d.getDate() + 1); i++;
+}
+return out;
+}
+const DAYS = buildDays();
+const dayObj = (k) => DAYS.find((d) => d.key === k) || DAYS[0];
+const whenText = (a) => { const d = dayObj(a.day); return (d.rel ? d.rel + ' ' + d.short : d.long) + ' a las ' + a.time; };
+function buildOcc() {
+const occ = {};
+SEDES.forEach((s, si) => {
+occ[s.id] = {};
+DAYS.forEach((d, di) => { occ[s.id][d.key] = new Set(BASE_OCC[(di + si) % BASE_OCC.length]); });
+});
+return occ;
+}
+const NOMBRES = ['Marta', 'Elena', 'Luis', 'Ana', 'Carlos', 'Rosa', 'Jorge', 'Lucía', 'Pedro', 'Carmen', 'Miguel', 'Sofía', 'Raúl', 'Patricia', 'Víctor', 'Gloria', 'César', 'Teresa', 'Hugo', 'Silvia', 'Óscar', 'Pilar', 'Javier', 'Norma'];
+const APELLIDOS = ['Quispe', 'Vargas', 'Paredes', 'Torres', 'Rojas', 'Huamán', 'Salazar', 'Mendoza', 'Flores', 'Chávez', 'Ramírez', 'Castillo', 'Gutiérrez', 'Espinoza', 'Ccori', 'Navarro', 'Ríos', 'Silva', 'Cárdenas', 'León'];
+function buildAgenda() {
+const ag = {};
+SEDES.forEach((s, si) => {
+ag[s.id] = {};
+['d0', 'd1'].forEach((dk, di) => {
+const rnd = mulberry32(97 + si * 13 + di * 7);
+const rows = [];
+let n = 0;
+for (let h = 8; h < 19; h++) {
+for (const m of [0, 30]) {
+for (let chair = 0; chair < 2; chair++) {
+const name = NOMBRES[Math.floor(rnd() * NOMBRES.length)] + ' ' + APELLIDOS[Math.floor(rnd() * APELLIDOS.length)];
+const serv = SERVICIOS[Math.floor(rnd() * 3)].id;
+const phone = '9' + String(10000000 + Math.floor(rnd() * 89999999));
+rows.push({ id: s.id + dk + (n++), day: dk, time: pad(h) + ':' + pad(m), patient: name, service: serv, status: 'confirmada', phone: phone, attempts: 0, channel: 'whatsapp' });
+}
+}
+}
+const pendIdx = di === 0 ? [2, 9, 15, 27, 33] : [3, 6, 11, 14, 19, 22, 25, 30, 35, 38, 40, 42];
+pendIdx.forEach((i) => { if (rows[i]) rows[i].status = 'pendiente'; });
+if (di === 0 && rows[4]) rows[4].status = 'reprogramada';
+if (di === 1) { [0, 1].forEach((i) => { rows[i].status = 'reservada'; }); }
+if (s.id === 'sjm' && di === 0) {
+Object.assign(rows[1], { time: '08:30', patient: 'Marta Quispe', service: 'general', status: 'confirmada' });
+Object.assign(rows[2], { time: '09:00', patient: 'Elena Vargas', service: 'orto', status: 'pendiente', phone: '987123214' });
+Object.assign(rows[4], { time: '10:00', patient: 'Luis Paredes', service: 'estetica', status: 'reprogramada' });
+Object.assign(rows[9], { time: '10:30', patient: 'Ana Torres', service: 'general', status: 'pendiente', phone: '986555408' });
+Object.assign(rows[10], { time: '11:00', patient: 'Carlos Rojas', service: 'orto', status: 'confirmada' });
+}
+rows.sort((a, b) => a.time.localeCompare(b.time));
+ag[s.id][dk] = rows;
+});
+});
+return ag;
+}
+function freshDraft() {
+return { service: '', sede: '', day: 'd0', time: '', name: '', phone: '', channel: 'whatsapp', consent: false, touched: {} };
+}
+const state = {
+route: '/inicio',
+draft: freshDraft(),
+occ: buildOcc(),
+agenda: buildAgenda(),
+myAppts: [],
+lastAppt: null,
+reprogramId: null,
+conflict: null,
+conflictUsed: false,
+wa: { step: 'idle' },
+call: { name: '', phone: '', slot: '', consent: false, touched: {} },
+callRequests: [],
+panel: { sede: 'sjm', day: 'd0', tab: 'todas' },
+lastCallRequest: null
+};
+const LOG_KEY = 'citasegura_logs_v3';
+const TASKS = {
+T1: { title: 'T1 · Agendar una cita de urgencia', perfil: 'Joven / Diego', meta: '≤ 120 s sin ayuda', start: '/inicio', success: 'booking_confirmed',
+scenario: 'Tienes dolor de muela y quieres una cita de urgencia hoy en la sede San Juan de Miraflores. Agéndala desde el celular, como lo harías normalmente.' },
+T2: { title: 'T2 · Confirmar desde el recordatorio', perfil: 'Joven / Diego', meta: '≤ 60 s sin ayuda', start: '/whatsapp', success: 'wa_confirm',
+scenario: 'Te llegó un mensaje de la clínica sobre tu cita de mañana. Haz lo necesario para avisar que sí vas a ir.' },
+T3: { title: 'T3 · Pedir que lo llamen', perfil: 'Adulto 50+', meta: 'Encuentra y completa la opción sin ayuda', start: '/inicio', success: 'call_requested',
+scenario: 'Prefieres no agendar por el celular. Consigue que una persona de la clínica te llame por la mañana para ayudarte.' },
+T4: { title: 'T4 · Reprogramar una cita', perfil: 'Joven / Diego', meta: 'Elige nuevo horario y confirma', start: '/mis-citas', success: 'reprogram_confirmed',
+scenario: 'Ya no podrás ir a tu cita. Cámbiala para otro día que te convenga.' },
+T5: { title: 'T5 · Confirmar a un paciente pendiente', perfil: 'Recepción (Carla)', meta: '≤ 90 s, 0 errores', start: '/recepcion', success: 'panel_confirm_pending',
+scenario: 'Eres recepcionista. Encuentra a un paciente de hoy que todavía no confirmó, llámalo (simulado) y registra que sí asistirá.' }
+};
+const logger = {
+enabled: !SNAP,
+data: store.get(LOG_KEY, { sessionId: 'S' + Date.now().toString(36).toUpperCase(), participant: '', perfil: '', events: [], tasks: [] }),
+current: null,
+persist() { store.set(LOG_KEY, this.data); },
+log(type, target, detail) {
+if (!this.enabled) return;
+const now = Date.now();
+const ev = {
+session_id: this.data.sessionId,
+participant: this.data.participant || '',
+perfil: this.data.perfil || '',
+task: this.current ? this.current.id : '',
+event: type,
+screen: state.route,
+target: target || '',
+detail: detail || '',
+timestamp_iso: new Date(now).toISOString(),
+ms_since_task_start: this.current ? now - this.current.startedAt : ''
+};
+this.data.events.push(ev);
+if (this.data.events.length > 20000) this.data.events.splice(0, this.data.events.length - 20000);
+if (this.current) {
+if (type === 'click' || type === 'select') this.current.clicks++;
+if (type === 'error' || type === 'validation_error' || type === 'blocked_action') this.current.errors++;
+if (TASKS[this.current.id].success === type) this.endTask('exito', 'auto');
+}
+this.persist();
+},
+startTask(id) {
+if (this.current) this.endTask('interrumpida', 'nueva tarea');
+this.current = { id: id, startedAt: Date.now(), clicks: 0, errors: 0, assists: 0 };
+this.log('task_start', id, TASKS[id].title);
+},
+endTask(result, how) {
+if (!this.current) return;
+const c = this.current;
+const secs = Math.round((Date.now() - c.startedAt) / 100) / 10;
+const row = { session_id: this.data.sessionId, participant: this.data.participant || '', perfil: this.data.perfil || '', task: c.id, resultado: result, tiempo_s: secs, clics: c.clicks, errores: c.errors, ayudas: c.assists, cierre: how, fin_iso: new Date().toISOString() };
+this.data.tasks.push(row);
+this.log('task_end', c.id, result + ' · ' + secs + ' s');
+this.current = null;
+this.persist();
+renderModerator();
+if (result === 'exito') toast('Tarea ' + row.task + ' completada (' + secs + ' s)');
+},
+csv(rows) {
+if (!rows.length) return '';
+const cols = Object.keys(rows[0]);
+const q = (v) => { const s = String(v == null ? '' : v); return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+return '﻿' + cols.join(',') + '\n' + rows.map((r) => cols.map((c) => q(r[c])).join(',')).join('\n');
+}
+};
+function download(name, text, type) {
+try {
+const blob = new Blob([text], { type: type });
+const a = document.createElement('a');
+a.href = URL.createObjectURL(blob); a.download = name;
+document.body.appendChild(a); a.click();
+setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+} catch (e) { toast('No se pudo descargar en este navegador'); }
+}
+function topbar(title, backTo) {
+const back = backTo ? `<button class="icon-btn" data-action="back" data-to="${backTo}" aria-label="Volver">${ICON.back}</button>` : '<img class="logo-badge" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwQjNDM0YiLz48cGF0aCBkPSJNMjAgMThjLTUgMC04IDQtOCAxMCAwIDcgNCAxMCA1IDE4IDEgNSA2IDUgNyAwbDItOGMxLTMgMy0zIDQgMGwyIDhjMSA1IDYgNSA3IDAgMS04IDUtMTEgNS0xOCAwLTYtMy0xMC04LTEwLTQgMC02IDItOCAycy00LTItOC0yeiIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9IjQ2IiBjeT0iNDYiIHI9IjExIiBmaWxsPSIjMDBBODk2Ii8+PHBhdGggZD0iTTQxIDQ2bDQgNCA3LTgiIHN0cm9rZT0iIzBCM0MzRiIgc3Ryb2tlLXdpZHRoPSIzLjUiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPgo=" alt="">';
+return `<header class="topbar">${back}<p class="title">${title}</p></header>`;
+}
+function progress(n, label) {
+const spans = [1, 2, 3].map((i) => `<span class="${i <= n ? 'done' : ''}"></span>`).join('');
+return `<div class="progress" aria-label="Paso ${n} de 3: ${label}"><div class="progress-label"><span>Paso ${n} de 3</span><span>${label}</span></div><div class="progress-track" aria-hidden="true">${spans}</div></div>`;
+}
+function footer() {
+return `<footer class="footer"><p class="small" style="margin:0 0 6px">Prototipo académico · Caso simulado · Clínica ficticia. <strong>Usa datos de prueba</strong>: nada se envía a internet.</p>
+<a href="#/mapa">Mapa del prototipo</a><a href="#/privacidad">Privacidad</a><span class="ver" data-action="ver-tap">CitaSegura ${VERSION}</span></footer>`;
+}
+function btn(label, action, opts) {
+opts = opts || {};
+const dis = opts.disabled ? ' aria-disabled="true"' : '';
+const extra = opts.attrs || '';
+return `<button class="btn ${opts.cls || 'btn-primary'}" data-action="${action}"${dis} ${extra}>${label}</button>`;
+}
+function badge(status) {
+const map = {
+confirmada: ['b-ok', '✓ Confirmada'], pendiente: ['b-pend', '⏳ Pendiente'], reservada: ['b-info', '● Reservada'],
+reprogramada: ['b-info', '↺ Reprogramada'], cancelada: ['b-off', '✕ Cancelada'], sin_respuesta: ['b-err', '! Sin respuesta'],
+llamada_pendiente: ['b-pend', '📞 Por llamar'], agendada: ['b-ok', '✓ Agendada'], no_contesta: ['b-err', '! No contesta']
+};
+const m = map[status] || ['b-off', status];
+return `<span class="badge ${m[0]}">${m[1]}</span>`;
+}
+const screens = {};
+screens['/inicio'] = () => `
+${topbar('<span class="brand">CitaSegura<small>Clínica Dental Sonrisas del Sur</small></span>')}
+<main class="content stack" id="main">
+<h1 tabindex="-1">Hola, agenda tu cita</h1>
+<p class="lead">Reserva en 3 pasos y recibe la confirmación al instante.</p>
+${btn('Agendar una cita', 'go', { attrs: 'data-to="/agendar/1"' })}
+${btn('Mis citas', 'go', { cls: 'btn-secondary', attrs: 'data-to="/mis-citas"' })}
+<button class="call-cta" data-action="go" data-to="/llamada" aria-label="Prefiero que me llamen: una persona de la clínica te ayuda por teléfono">
+<span class="ico">${ICON.phone}</span>
+<span><strong>Prefiero que me llamen</strong><span class="sub">Una persona de la clínica te ayuda por teléfono</span></span>
+</button>
+<div class="note">${ICON.lock}<span>Tus datos de salud se protegen según la Ley N.° 29733. No enviamos datos clínicos por WhatsApp. <a href="#/privacidad">Cómo usamos tus datos</a></span></div>
+</main>`;
+screens['/agendar/1'] = () => {
+const d = state.draft;
+const ready = d.service && d.sede;
+const missing = [!d.service && 'elige qué necesitas', !d.sede && 'elige una sede'].filter(Boolean);
+return `
+${topbar('Agendar cita', '/inicio')}
+<main class="content" id="main">
+${progress(1, 'Servicio y sede')}
+<h1 tabindex="-1">¿Qué necesitas?</h1>
+<fieldset><legend class="sr-only">Servicio</legend><div class="chips">
+${SERVICIOS.map((s) => `<label class="chip"><input type="radio" name="service" value="${s.id}" ${d.service === s.id ? 'checked' : ''}><span>${s.name}</span></label>`).join('')}
+</div></fieldset>
+<fieldset><legend>¿En qué sede?</legend><div class="option-list">
+${SEDES.map((s) => `<label class="option"><input type="radio" name="sede" value="${s.id}" ${d.sede === s.id ? 'checked' : ''}><span class="box"><span class="radio" aria-hidden="true"></span><span>${s.name}<span class="sub">Lima Sur</span></span><span class="tag-sel">✓ Elegida</span></span></label>`).join('')}
+</div></fieldset>
+${btn('Continuar', 'step1-next', { disabled: !ready, attrs: 'aria-describedby="guide1"' })}
+<p class="guide ${ready ? 'ok' : ''}" id="guide1" aria-live="polite">${ready ? '✓ Listo. Continúa para elegir tu horario.' : 'Para continuar: ' + missing.join(' y ') + '.'}</p>
+</main>`;
+};
+screens['/agendar/2'] = () => {
+const d = state.draft;
+const occ = state.occ[d.sede] ? state.occ[d.sede][d.day] : new Set();
+const isRep = !!state.reprogramId;
+const rep = isRep ? state.myAppts.find((a) => a.id === state.reprogramId) : null;
+const ready = !!d.time;
+const conflict = state.conflict && state.conflict.day === d.day ? state.conflict : null;
+const sugg = conflict ? conflict.suggestions : [];
+return `
+${topbar(isRep ? 'Cambiar horario' : 'Elige tu horario', isRep ? '/mis-citas' : '/agendar/1')}
+<main class="content" id="main">
+${isRep ? '' : progress(2, 'Horario')}
+<h1 tabindex="-1">${isRep ? 'Elige tu nuevo horario' : '¿Cuándo puedes venir?'}</h1>
+${rep ? `<div class="alert alert-info">${ICON.info}<span>Estás cambiando tu cita del <strong>${esc(whenText(rep))}</strong> en ${esc(sedeName(rep.sede))}. Tu horario actual se libera solo cuando confirmes el nuevo.</span></div>` : ''}
+${d.service === 'urgencia' && !isRep ? `<div class="alert alert-ok">${ICON.ok}<span>Para urgencias te mostramos primero los horarios de <strong>hoy</strong>.</span></div>` : ''}
+${conflict ? `<div class="alert alert-error" role="alert" id="conflict">${ICON.warn}<span><strong>Ese horario (${conflict.time}) acaba de ser reservado por otra persona.</strong> No se guardó nada. Te sugerimos estos horarios libres:</span></div>
+<div class="row" style="margin:-4px 0 14px">${sugg.map((t) => `<button class="btn btn-secondary btn-sm" data-action="pick-slot" data-time="${t}">${t}</button>`).join('')}<button class="btn btn-ghost btn-sm" data-action="next-day">Ver otro día</button></div>` : ''}
+<fieldset><legend>Día · ${esc(sedeName(d.sede))}</legend><div class="chips">
+${DAYS.map((x) => `<label class="chip"><input type="radio" name="day" value="${x.key}" ${d.day === x.key ? 'checked' : ''}><span>${x.label} ${x.short}</span></label>`).join('')}
+</div></fieldset>
+<h2 id="slots-h">Horarios</h2>
+<div class="legend-row" aria-hidden="true"><span><i class="sw"></i>Libre</span><span><i class="sw busy"></i>Ocupado (tachado)</span><span><i class="sw sel"></i>Elegido</span></div>
+<div class="slots" role="group" aria-labelledby="slots-h">
+${SLOTS.map((t) => {
+const busy = occ.has(t);
+const sel = d.time === t;
+const sug = sugg.indexOf(t) >= 0;
+if (busy) return `<button class="slot busy" aria-disabled="true" data-action="busy-slot" data-time="${t}" aria-label="${t}, ocupado"><span class="t">${t}</span><small>Ocupado</small></button>`;
+return `<button class="slot ${sel ? 'selected' : ''} ${sug ? 'suggested' : ''}" data-action="pick-slot" data-time="${t}" aria-pressed="${sel}">${t}<small>${sel ? '✓ Elegido' : (sug ? 'Sugerido' : 'Libre')}</small></button>`;
+}).join('')}
+</div>
+<div style="margin-top:16px">${btn(isRep ? 'Confirmar nuevo horario' : 'Continuar', 'step2-next', { disabled: !ready, attrs: 'aria-describedby="guide2"' })}</div>
+<p class="guide ${ready ? 'ok' : ''}" id="guide2" aria-live="polite">${ready ? '✓ Elegiste ' + esc(dayObj(d.day).label + ' ' + dayObj(d.day).short) + ' a las ' + d.time + '.' : 'Para continuar: toca un horario libre.'}</p>
+</main>`;
+};
+function validateDraft() {
+const d = state.draft;
+const nameOk = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' .-]{3,}$/.test(d.name.trim()) && /[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{2,}/.test(d.name);
+const phoneDigits = d.phone.replace(/\D/g, '');
+const phoneOk = /^9\d{8}$/.test(phoneDigits);
+const missing = [];
+if (!nameOk) missing.push('tu nombre');
+if (!phoneOk) missing.push('un celular válido');
+if (!d.consent) missing.push('aceptar el consentimiento');
+return { nameOk, phoneOk, consentOk: d.consent, ok: nameOk && phoneOk && d.consent, missing };
+}
+function guide3Text(v) {
+if (v.ok) return '✓ Todo listo. Ya puedes reservar.';
+const m = v.missing;
+return 'Para reservar falta: ' + (m.length > 1 ? m.slice(0, -1).join(', ') + ' y ' + m[m.length - 1] : m[0]) + '.';
+}
+screens['/agendar/3'] = () => {
+const d = state.draft;
+const v = validateDraft();
+const showNameErr = d.touched.name && !v.nameOk;
+const showPhoneErr = d.touched.phone && !v.phoneOk;
+return `
+${topbar('Tus datos', '/agendar/2')}
+<main class="content" id="main">
+${progress(3, 'Datos y consentimiento')}
+<h1 tabindex="-1">Tus datos</h1>
+<div class="card" style="margin-bottom:16px"><dl class="summary">
+<dt>Servicio</dt><dd>${esc(servName(d.service))}</dd>
+<dt>Sede</dt><dd>${esc(sedeName(d.sede))}</dd>
+<dt>Día y hora</dt><dd>${esc(dayObj(d.day).label + ' ' + dayObj(d.day).short)} · ${d.time}</dd>
+</dl><button class="btn btn-ghost btn-sm" data-action="back" data-to="/agendar/2" style="padding-left:0">Cambiar horario</button></div>
+<div class="field">
+<label for="f-name">Nombre completo</label>
+<input class="input" id="f-name" name="name" autocomplete="name" value="${esc(d.name)}" aria-invalid="${showNameErr}" aria-describedby="e-name">
+<p class="field-error" id="e-name" ${showNameErr ? '' : 'hidden'}>⚠️ Escribe tu nombre y apellido (mínimo 3 letras, sin números).</p>
+</div>
+<div class="field">
+<label for="f-phone">Celular (9 dígitos)</label>
+<span class="hint" id="h-phone">Ejemplo: 987 654 321. Lo usamos solo para tu cita.</span>
+<input class="input" id="f-phone" name="phone" inputmode="numeric" autocomplete="tel-national" maxlength="11" value="${esc(d.phone)}" aria-invalid="${showPhoneErr}" aria-describedby="h-phone e-phone">
+<p class="field-error" id="e-phone" ${showPhoneErr ? '' : 'hidden'}>⚠️ El celular debe tener 9 dígitos y empezar con 9. Revisa que no falte ningún número.</p>
+</div>
+<fieldset><legend>¿Cómo quieres tu recordatorio?</legend><div class="chips">
+<label class="chip"><input type="radio" name="channel" value="whatsapp" ${d.channel === 'whatsapp' ? 'checked' : ''}><span>WhatsApp</span></label>
+<label class="chip"><input type="radio" name="channel" value="llamada" ${d.channel === 'llamada' ? 'checked' : ''}><span>Llamada</span></label>
+</div></fieldset>
+<label class="check ${d.consent ? 'is-checked' : ''}" for="f-consent">
+<input type="checkbox" id="f-consent" name="consent" ${d.consent ? 'checked' : ''}>
+<span class="small">Acepto que Sonrisas del Sur use mi celular <strong>solo</strong> para enviarme avisos de esta cita (48 h y 24 h antes). <strong>No se enviarán datos clínicos.</strong> Puedo retirar mi permiso cuando quiera. <a href="#/privacidad">Leer más</a></span>
+</label>
+<div style="margin-top:16px">${btn('Reservar cita', 'step3-submit', { disabled: !v.ok, attrs: 'aria-describedby="guide3"' })}</div>
+<p class="guide ${v.ok ? 'ok' : ''}" id="guide3" aria-live="polite">${guide3Text(v)}</p>
+</main>`;
+};
+screens['/confirmacion'] = () => {
+const a = state.lastAppt;
+if (!a) return screens['/inicio']();
+const rep = a.rescheduled;
+return `
+${topbar(rep ? 'Cita reprogramada' : 'Cita reservada')}
+<main class="content center" id="main">
+<div class="success-mark" aria-hidden="true">${ICON.check}</div>
+<h1 tabindex="-1">¡Listo, ${esc(firstName(a.name))}!</h1>
+<p class="lead">${rep ? 'Tu cita se cambió y el horario anterior quedó libre.' : 'Tu cita quedó registrada en la agenda de la clínica.'}</p>
+<div class="card" style="text-align:left"><dl class="summary">
+<dt>Servicio</dt><dd>${esc(servName(a.service))}</dd>
+<dt>Sede</dt><dd>${esc(sedeName(a.sede))}</dd>
+<dt>Día y hora</dt><dd>${esc(dayObj(a.day).label + ' ' + dayObj(a.day).short)} · ${a.time}</dd>
+<dt>Código</dt><dd>${a.code}</dd>
+<dt>Estado</dt><dd>${badge(a.status)}</dd>
+</dl></div>
+<p class="small muted" style="margin-top:12px">${a.channel === 'whatsapp' ? 'Te enviaremos un recordatorio por WhatsApp 48 h y 24 h antes para que confirmes con un toque.' : 'Te llamaremos un día antes para recordarte tu cita.'}</p>
+<div class="stack" style="text-align:left">
+${btn('Ver mis citas', 'go', { attrs: 'data-to="/mis-citas"' })}
+${btn('Volver al inicio', 'go', { cls: 'btn-secondary', attrs: 'data-to="/inicio"' })}
+${a.channel === 'whatsapp' ? '<button class="btn btn-ghost" data-action="go" data-to="/whatsapp">Ver cómo llega el recordatorio (simulación)</button>' : ''}
+</div>
+</main>`;
+};
+screens['/mis-citas'] = () => {
+const list = state.myAppts.slice().reverse();
+const cards = list.length ? list.map((a) => `
+<article class="card" aria-label="Cita ${esc(servName(a.service))}">
+<div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(dayObj(a.day).label + ' ' + dayObj(a.day).short)} · ${a.time}</h2>${badge(a.status)}</div>
+<p style="margin:6px 0 2px">${esc(servName(a.service))}</p>
+<p class="small muted" style="margin:0 0 10px">${esc(sedeName(a.sede))} · Código ${a.code}</p>
+${a.status === 'cancelada' ? '' : `<div class="row">
+<button class="btn btn-secondary btn-sm" data-action="reprogram" data-id="${a.id}">Reprogramar</button>
+<button class="btn btn-danger btn-sm" data-action="cancel-ask" data-id="${a.id}">Cancelar</button>
+</div>`}
+</article>`).join('') : `
+<div class="card center"><p><strong>Aún no tienes citas.</strong></p><p class="small muted">Cuando reserves, aparecerán aquí con su estado.</p>${btn('Agendar una cita', 'go', { attrs: 'data-to="/agendar/1"' })}</div>`;
+return `
+${topbar('Mis citas', '/inicio')}
+<main class="content" id="main">
+<h1 tabindex="-1">Mis citas</h1>
+${cards}
+<h2>¿Necesitas ayuda?</h2>
+<button class="call-cta" data-action="go" data-to="/llamada" aria-label="Prefiero que me llamen: te ayudamos a cambiar o cancelar por teléfono"><span class="ico">${ICON.phone}</span><span><strong>Prefiero que me llamen</strong><span class="sub">Te ayudamos a cambiar o cancelar por teléfono</span></span></button>
+</main>`;
+};
+function currentWaAppt() {
+let a = state.myAppts.slice().reverse().find((x) => x.status !== 'cancelada');
+if (!a) a = seedAppointment();
+return a;
+}
+screens['/whatsapp'] = () => {
+const a = currentWaAppt();
+const w = state.wa;
+const name = esc(firstName(a.name));
+let thread = `<div class="bubble in">Hola ${name}, te recordamos tu cita en <strong>Sonrisas del Sur</strong>, sede ${esc(sedeName(a.sede))}, <strong>${esc(whenText(a))}</strong>. ¿Nos confirmas tu asistencia?<span class="meta">Mensaje automático · No incluye datos clínicos · Escribe AYUDA para hablar con una persona</span></div>`;
+if (w.step === 'idle') {
+thread += `<div class="wa-actions" role="group" aria-label="Respuestas rápidas">
+<button class="wa-btn" data-action="wa-confirm">✓ Confirmo</button>
+<button class="wa-btn" data-action="wa-reprogram">↺ Reprogramar</button>
+<button class="wa-btn danger" data-action="wa-cancel">✕ Cancelar</button></div>`;
+} else if (w.step === 'confirmed') {
+thread += `<div class="bubble out">✓ Confirmo</div><div class="bubble in">¡Gracias, ${name}! Tu cita quedó <strong>confirmada</strong>. Te esperamos 10 minutos antes. Si necesitas cambiarla, responde REPROGRAMAR.</div>
+<div class="bubble sys">Estado en la agenda de la clínica: ${badge('confirmada')}</div>`;
+} else if (w.step === 'reprogram') {
+thread += `<div class="bubble out">↺ Reprogramar</div><div class="bubble in">Claro. Elige tu nuevo horario aquí; tu cita actual se mantiene hasta que confirmes el cambio.</div>
+<div class="wa-actions"><button class="wa-btn" data-action="reprogram" data-id="${a.id}">Elegir nuevo horario</button></div>`;
+} else if (w.step === 'cancel-ask') {
+thread += `<div class="bubble out">✕ Cancelar</div><div class="bubble in">¿Seguro que deseas cancelar tu cita? El horario quedará libre para otro paciente.</div>
+<div class="wa-actions"><button class="wa-btn danger" data-action="wa-cancel-yes">Sí, cancelar</button><button class="wa-btn" data-action="wa-cancel-no">No, mantener mi cita</button></div>`;
+} else if (w.step === 'cancelled') {
+thread += `<div class="bubble out">✕ Cancelar</div><div class="bubble out">Sí, cancelar</div><div class="bubble in">Tu cita fue cancelada y el horario quedó libre. Cuando quieras, puedes agendar otra fecha.</div>
+<div class="bubble sys">Estado en la agenda de la clínica: ${badge('cancelada')}</div>`;
+} else if (w.step === 'noresponse') {
+thread += `<div class="bubble sys">⏱ Pasaron 24 h sin respuesta. Se envió el segundo recordatorio (24 h antes) y la cita aparece como <strong>Pendiente</strong> en el panel de recepción para una llamada de confirmación.</div>`;
+}
+return `
+<header class="topbar wa-top"><button class="icon-btn" data-action="back" data-to="/mis-citas" aria-label="Volver">${ICON.back}</button><p class="title">Sonrisas del Sur<br><span class="small" style="font-weight:400">Cuenta de empresa · asistente automático</span></p></header>
+<p class="wa-sim-label" role="note">Simulación: así llegaría el recordatorio a tu WhatsApp.</p>
+<main class="wa" id="main"><h1 class="sr-only" tabindex="-1">Recordatorio por WhatsApp (simulación)</h1>${thread}
+<section class="sim-controls" aria-labelledby="simh"><h2 id="simh">Controles de la simulación</h2>
+<div class="stack">
+${w.step === 'idle' ? '<button class="btn btn-secondary btn-sm" data-action="wa-noresponse">Simular: no responde en 24 h</button>' : '<button class="btn btn-secondary btn-sm" data-action="wa-reset">Reiniciar el mensaje</button>'}
+<button class="btn btn-ghost btn-sm" data-action="go" data-to="/recepcion" style="padding-left:0">Ver cómo lo ve Carla en recepción →</button>
+</div></section>
+</main>`;
+};
+function validateCall() {
+const c = state.call;
+const phoneOk = /^9\d{8}$/.test(c.phone.replace(/\D/g, ''));
+const missing = [];
+if (!phoneOk) missing.push('un celular válido');
+if (!c.slot) missing.push('elegir cuándo te llamamos');
+if (!c.consent) missing.push('aceptar que te llamemos');
+return { phoneOk, ok: phoneOk && !!c.slot && c.consent, missing };
+}
+screens['/llamada'] = () => {
+const c = state.call; const v = validateCall();
+const showPhoneErr = c.touched.phone && !v.phoneOk;
+return `
+${topbar('Te llamamos', '/inicio')}
+<main class="content" id="main">
+<h1 tabindex="-1">Te ayudamos por teléfono</h1>
+<p class="lead">Déjanos tu número y elige cuándo prefieres que te llamemos. Una persona de la clínica agenda la cita contigo.</p>
+<div class="field">
+<label for="c-name">Tu nombre <span class="muted">(opcional)</span></label>
+<input class="input" id="c-name" name="cname" autocomplete="name" value="${esc(c.name)}">
+</div>
+<div class="field">
+<label for="c-phone">Celular (9 dígitos)</label>
+<span class="hint" id="hc-phone">Ejemplo: 987 654 321</span>
+<input class="input" id="c-phone" name="cphone" inputmode="numeric" autocomplete="tel-national" maxlength="11" value="${esc(c.phone)}" aria-invalid="${showPhoneErr}" aria-describedby="hc-phone ec-phone">
+<p class="field-error" id="ec-phone" ${showPhoneErr ? '' : 'hidden'}>⚠️ El celular debe tener 9 dígitos y empezar con 9.</p>
+</div>
+<fieldset><legend>¿Cuándo te llamamos?</legend><div class="option-list">
+<label class="option"><input type="radio" name="cslot" value="manana" ${c.slot === 'manana' ? 'checked' : ''}><span class="box"><span class="radio" aria-hidden="true"></span><span>Mañana<span class="sub">De 9:00 a 12:00</span></span><span class="tag-sel">✓ Elegido</span></span></label>
+<label class="option"><input type="radio" name="cslot" value="tarde" ${c.slot === 'tarde' ? 'checked' : ''}><span class="box"><span class="radio" aria-hidden="true"></span><span>Tarde<span class="sub">De 15:00 a 18:00</span></span><span class="tag-sel">✓ Elegido</span></span></label>
+</div></fieldset>
+<label class="check ${c.consent ? 'is-checked' : ''}" for="c-consent"><input type="checkbox" id="c-consent" name="cconsent" ${c.consent ? 'checked' : ''}><span class="small">Acepto que la clínica me llame a este número <strong>solo</strong> para coordinar mi cita.</span></label>
+<div style="margin-top:16px">${btn('Pedir llamada', 'call-submit', { disabled: !v.ok, attrs: 'aria-describedby="guidec"' })}</div>
+<p class="guide ${v.ok ? 'ok' : ''}" id="guidec" aria-live="polite">${v.ok ? '✓ Todo listo.' : 'Para pedir la llamada falta: ' + v.missing.join(', ') + '.'}</p>
+</main>`;
+};
+screens['/llamada/ok'] = () => {
+const r = state.lastCallRequest;
+if (!r) return screens['/llamada']();
+return `
+${topbar('Llamada solicitada')}
+<main class="content center" id="main">
+<div class="success-mark" aria-hidden="true">${ICON.check}</div>
+<h1 tabindex="-1">Listo, te llamaremos</h1>
+<p class="lead">Una persona de la clínica te llamará <strong>${r.slot === 'manana' ? 'hoy por la mañana (9:00–12:00)' : 'hoy por la tarde (15:00–18:00)'}</strong> al ${esc(fmtPhone(r.phone))}.</p>
+<div class="card" style="text-align:left"><p style="margin:0"><strong>Te llamaremos desde el ${CLINIC_PHONE}</strong> (número ficticio). Si no contestas, intentaremos una vez más y te dejaremos un mensaje.</p></div>
+<div class="stack" style="margin-top:16px;text-align:left">${btn('Volver al inicio', 'go', { attrs: 'data-to="/inicio"' })}
+<button class="btn btn-ghost" data-action="go" data-to="/recepcion">Ver la solicitud en el panel de recepción →</button></div>
+</main>`;
+};
+function panelRows() {
+const p = state.panel;
+let rows = state.agenda[p.sede][p.day].slice();
+if (p.tab === 'pendientes') rows = rows.filter((r) => r.status === 'pendiente' || r.status === 'sin_respuesta');
+return rows;
+}
+function kpis() {
+const p = state.panel;
+const all = state.agenda[p.sede][p.day];
+const occ = state.occ[p.sede][p.day];
+return {
+conf: all.filter((r) => r.status === 'confirmada').length,
+pend: all.filter((r) => r.status === 'pendiente' || r.status === 'sin_respuesta').length,
+libres: SLOTS.filter((t) => !occ.has(t)).length,
+dup: 0,
+calls: state.callRequests.filter((c) => c.status === 'llamada_pendiente' || c.status === 'no_contesta').length
+};
+}
+screens['/recepcion'] = () => {
+const p = state.panel; const k = kpis();
+let body;
+if (p.tab === 'llamadas') {
+body = state.callRequests.length ? `<table class="agenda"><thead><tr><th>Solicitud</th><th>Nombre</th><th>Celular</th><th>Franja</th><th>Estado</th><th>Acción</th></tr></thead><tbody>
+${state.callRequests.map((c) => `<tr class="${c.status === 'llamada_pendiente' ? 'is-pend' : ''}"><td data-label="Solicitud">${c.at}</td><td data-label="Nombre">${esc(c.name || 'Sin nombre')}</td><td data-label="Celular">${maskPhone(c.phone)}</td><td data-label="Franja">${c.slot === 'manana' ? 'Mañana' : 'Tarde'}</td><td data-label="Estado">${badge(c.status)}${c.attempts ? ' <span class="small">(intentos: ' + c.attempts + ')</span>' : ''}</td>
+<td data-label="Acción">${c.status === 'agendada' ? '—' : `<button class="btn btn-secondary btn-sm" data-action="call-open" data-id="${c.id}">📞 Llamar</button>`}</td></tr>`).join('')}</tbody></table>`
+: '<div class="card"><p style="margin:0">No hay solicitudes de llamada por ahora. Cuando un paciente toque <strong>«Prefiero que me llamen»</strong>, aparecerá aquí.</p></div>';
+} else {
+const rows = panelRows();
+body = `<table class="agenda"><thead><tr><th>Hora</th><th>Paciente</th><th>Servicio</th><th>Estado</th><th>Acción</th></tr></thead><tbody>
+${rows.map((r) => `<tr class="${r.isDiego ? 'is-diego' : ''} ${r.status === 'pendiente' || r.status === 'sin_respuesta' ? 'is-pend' : ''}">
+<td data-label="Hora"><strong>${r.time}</strong></td><td data-label="Paciente">${esc(r.patient)}${r.via ? ' <span class="small muted">(' + (r.via === 'telefono' ? 'por teléfono' : 'web') + ')</span>' : ''}</td><td data-label="Servicio">${esc(servName(r.service))}</td>
+<td data-label="Estado">${badge(r.status)}${r.attempts ? ' <span class="small">(intentos: ' + r.attempts + ')</span>' : ''}</td>
+<td data-label="Acción">${r.status === 'pendiente' || r.status === 'sin_respuesta' ? `<button class="btn btn-secondary btn-sm" data-action="panel-call" data-id="${r.id}">📞 Llamar y confirmar</button>` : '—'}</td></tr>`).join('')}
+</tbody></table>${rows.length ? '' : '<p class="card">No hay pacientes pendientes. ¡Todo confirmado!</p>'}`;
+}
+return `
+<header class="panel-top"><h1 tabindex="-1">Panel de recepción · ${esc(sedeName(p.sede))} · ${p.day === 'd0' ? 'Hoy' : 'Mañana'}</h1><span class="pill">Agenda única de 3 sedes</span><button class="icon-btn" data-action="go" data-to="/inicio" aria-label="Salir del panel" title="Salir">✕</button></header>
+<main id="main">
+<div class="panel-bar">
+<div><label for="p-sede">Sede</label><select class="select" id="p-sede" name="psede">${SEDES.map((s) => `<option value="${s.id}" ${p.sede === s.id ? 'selected' : ''}>${s.name}</option>`).join('')}</select></div>
+<div><label for="p-day">Día</label><select class="select" id="p-day" name="pday"><option value="d0" ${p.day === 'd0' ? 'selected' : ''}>Hoy</option><option value="d1" ${p.day === 'd1' ? 'selected' : ''}>Mañana</option></select></div>
+<p class="small muted" style="margin:0 0 6px">Usuaria: <strong>Carla</strong> (recepción) · Los accesos a datos quedan registrados.</p>
+</div>
+<section class="kpis" aria-label="Indicadores del día">
+<div class="kpi"><span class="n">${k.conf}</span><span class="l">✓ Confirmadas</span></div>
+<div class="kpi"><span class="n">${k.pend}</span><span class="l">⏳ Pendientes</span></div>
+<div class="kpi"><span class="n">${k.libres}</span><span class="l">○ Cupos libres</span></div>
+<div class="kpi"><span class="n">${k.dup}</span><span class="l">⧉ Duplicados</span></div>
+</section>
+<div class="tabs" role="group" aria-label="Filtrar">
+<button class="tab" data-action="tab" data-tab="todas" aria-pressed="${p.tab === 'todas'}">Agenda completa (${state.agenda[p.sede][p.day].length})</button>
+<button class="tab" data-action="tab" data-tab="pendientes" aria-pressed="${p.tab === 'pendientes'}">Pendientes (${k.pend})</button>
+<button class="tab" data-action="tab" data-tab="llamadas" aria-pressed="${p.tab === 'llamadas'}">Solicitudes de llamada (${k.calls})</button>
+</div>
+<div class="table-wrap">${body}</div>
+<p class="panel-foot">El sistema bloquea cualquier horario ya reservado, en cualquiera de las 3 sedes, por eso no hay duplicados. Los celulares se muestran ocultos: solo se revelan al llamar.</p>
+</main>`;
+};
+screens['/mapa'] = () => {
+const L = (href, label, lvl) => `<li class="${lvl === 3 ? 'lvl3' : ''}"><a href="${href}">${label}</a></li>`;
+return `
+${topbar('Mapa del prototipo', '/inicio')}
+<main class="content" id="main">
+<h1 tabindex="-1">Mapa del prototipo</h1>
+<p class="small">Atajos para auditar cada pantalla y estado (coincide con el sitemap del informe). No requiere iniciar sesión; los datos son ficticios.</p>
+<section class="map-level"><h2>Nivel 1</h2><ul class="map-list">${L('?#/inicio', '1.0 Inicio')}</ul></section>
+<section class="map-level"><h2>Nivel 2 y 3 · Paciente</h2><ul class="map-list">
+${L('?#/agendar/1', '2.1 Agendar cita')}
+${L('?snap=paso1#/agendar/1', '3.1.1 Paso 1 · Servicio y sede', 3)}
+${L('?snap=paso2#/agendar/2', '3.1.2 Paso 2 · Horario', 3)}
+${L('?snap=paso2-error#/agendar/2', '3.1.2e Error: horario recién ocupado + alternativas', 3)}
+${L('?snap=paso3-incompleto#/agendar/3', '3.1.3e Paso 3 · Datos incompletos / celular no válido', 3)}
+${L('?snap=paso3-ok#/agendar/3', '3.1.3 Paso 3 · Datos y consentimiento', 3)}
+${L('?snap=confirmacion#/confirmacion', '3.1.4 Confirmación «¡Listo, Diego!»', 3)}
+${L('?snap=mis-citas#/mis-citas', '2.2 Mis citas')}
+${L('?snap=reprogramar#/agendar/2', '3.2.1 Reprogramar (elegir nuevo horario)', 3)}
+${L('?snap=cancelar#/mis-citas', '3.2.2 Cancelar (confirmación)', 3)}
+${L('?snap=whatsapp#/whatsapp', '3.2.3 Recordatorio WhatsApp: Confirmo / Reprogramar / Cancelar', 3)}
+${L('?snap=whatsapp-confirmado#/whatsapp', '3.2.4 Recordatorio confirmado', 3)}
+${L('?snap=whatsapp-sin-respuesta#/whatsapp', '3.2.5 Sin respuesta en 24 h → pasa a recepción', 3)}
+${L('?#/llamada', '2.3 Prefiero que me llamen')}
+${L('?snap=llamada-error#/llamada', '3.3.1e Celular no válido', 3)}
+${L('?snap=llamada-ok#/llamada/ok', '3.3.2 Llamada asistida solicitada', 3)}
+${L('?#/privacidad', '2.5 Privacidad y uso de datos')}
+</ul></section>
+<section class="map-level"><h2>Nivel 2 y 3 · Recepción (Carla)</h2><ul class="map-list">
+${L('?snap=recepcion#/recepcion', '2.4 Panel de recepción')}
+${L('?snap=recepcion-llamar#/recepcion', '3.4.1 Llamar y confirmar a un pendiente', 3)}
+${L('?snap=recepcion-solicitudes#/recepcion', '3.4.2 Solicitudes de llamada asistida', 3)}
+</ul></section>
+<p class="small muted">Modo de prueba con registro de eventos: agrega <code>?prueba=1</code> a la dirección.</p>
+</main>`;
+};
+screens['/privacidad'] = () => `
+${topbar('Privacidad', '/inicio')}
+<main class="content" id="main">
+<h1 tabindex="-1">Cómo usamos tus datos</h1>
+<div class="card stack">
+<p><strong>Qué pedimos:</strong> tu nombre, tu celular y cómo prefieres el recordatorio. Nada más.</p>
+<p><strong>Para qué:</strong> registrar tu cita y avisarte 48 h y 24 h antes.</p>
+<p><strong>Qué no hacemos:</strong> no enviamos diagnósticos ni datos clínicos por WhatsApp, no compartimos tu número y no lo usamos para publicidad.</p>
+<p><strong>Quién te escribe:</strong> los recordatorios los envía un <strong>asistente automático</strong> de la clínica. Escribe AYUDA o toca «Prefiero que me llamen» para hablar con una persona.</p>
+<p><strong>Cuánto tiempo:</strong> conservamos tu celular mientras seas paciente y lo eliminamos a los 12 meses de tu última cita (propuesta del caso).</p>
+<p><strong>Tus derechos (Ley N.° 29733):</strong> puedes pedir acceso, rectificación, cancelación u oposición en recepción o escribiendo a privacidad@sonrisasdelsur.example (correo ficticio). También tienes el Libro de Reclamaciones.</p>
+</div>
+<div style="margin-top:16px">${btn('Volver al inicio', 'go', { attrs: 'data-to="/inicio"' })}</div>
+</main>`;
+let apptSeq = 0;
+function makeCode(a) { return 'CS-' + a.time.replace(':', '') + '-' + String(1000 + Math.floor(Math.random() * 9000)); }
+function addToAgenda(a) {
+const dayRows = state.agenda[a.sede] && state.agenda[a.sede][a.day];
+if (!dayRows) return;
+const row = { id: a.id, day: a.day, time: a.time, patient: a.name, service: a.service, status: a.status, phone: a.phone, attempts: 0, isDiego: a.via !== 'telefono', via: a.via || 'web' };
+dayRows.push(row);
+dayRows.sort((x, y) => x.time.localeCompare(y.time));
+}
+function updateAgenda(id, patch) {
+SEDES.forEach((s) => ['d0', 'd1'].forEach((dk) => {
+state.agenda[s.id][dk].forEach((r) => { if (r.id === id) Object.assign(r, patch); });
+}));
+}
+function removeFromAgenda(id) {
+SEDES.forEach((s) => ['d0', 'd1'].forEach((dk) => {
+state.agenda[s.id][dk] = state.agenda[s.id][dk].filter((r) => r.id !== id);
+}));
+}
+function createAppointment(d, via) {
+via = via || 'web';
+const a = { id: 'A' + (++apptSeq) + '-' + Date.now().toString(36), service: d.service, sede: d.sede, day: d.day, time: d.time, name: d.name.trim(), phone: d.phone.replace(/\D/g, ''), channel: d.channel, status: 'reservada', via: via };
+a.code = makeCode(a);
+state.occ[a.sede][a.day].add(a.time);
+addToAgenda(a);
+if (via === 'web') { state.myAppts.push(a); state.lastAppt = a; state.wa = { step: 'idle' }; }
+return a;
+}
+function seedAppointment() {
+const d = freshDraft();
+Object.assign(d, { service: 'general', sede: 'sjm', day: 'd1', time: '10:30', name: 'Diego Ramos', phone: '987654321', consent: true });
+state.occ.sjm.d1.delete('10:30');
+return createAppointment(d);
+}
+function slotSuggestions(sede, day, around) {
+const occ = state.occ[sede][day];
+const idx = SLOTS.indexOf(around);
+const free = SLOTS.filter((t) => !occ.has(t));
+free.sort((x, y) => Math.abs(SLOTS.indexOf(x) - idx) - Math.abs(SLOTS.indexOf(y) - idx));
+return free.slice(0, 3).sort();
+}
+const app = $('#app');
+function currentPath() { const h = window.location.hash.replace(/^#/, ''); return h || '/inicio'; }
+function guard(path) {
+const d = state.draft;
+if (path === '/agendar/2' && (!d.service || !d.sede)) return '/agendar/1';
+if (path === '/agendar/3' && (!d.service || !d.sede || !d.time)) return d.service && d.sede ? '/agendar/2' : '/agendar/1';
+if (path === '/confirmacion' && !state.lastAppt) return '/inicio';
+if (!screens[path]) return '/inicio';
+return path;
+}
+let firstRender = true;
+function render(opts) {
+opts = opts || {};
+let path = guard(currentPath());
+if (path !== currentPath()) { window.history.replaceState(null, '', '#' + path); }
+const changed = state.route !== path;
+state.route = path;
+if (path !== '/agendar/2' && state.reprogramId) { state.reprogramId = null; state.draft = freshDraft(); }
+app.classList.toggle('wide', path === '/recepcion');
+app.innerHTML = screens[path]() + footer();
+document.title = 'CitaSegura · ' + (($('h1', app) || {}).textContent || 'Prototipo');
+if (changed && !opts.keepFocus) {
+if (!firstRender) { const h = $('h1', app); if (h) h.focus({ preventScroll: true }); window.scrollTo(0, 0); }
+logger.log('page_view', path);
+}
+firstRender = false;
+renderModerator();
+}
+function go(path) {
+if (currentPath() === path) render(); else window.location.hash = path;
+}
+window.addEventListener('hashchange', () => render());
+function toast(msg) {
+const t = $('#toast');
+t.textContent = msg; t.classList.add('show');
+clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2600);
+}
+function shakeGuide(id) {
+const g = document.getElementById(id);
+if (!g) return;
+g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake');
+}
+let lastFocus = null;
+function openModal(html, onReady) {
+lastFocus = document.activeElement;
+const root = $('#modal-root');
+root.innerHTML = `<div class="modal-backdrop" data-action="modal-backdrop"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-title">${html}</div></div>`;
+const first = $('.modal button, .modal input, .modal select', root);
+if (first) first.focus();
+if (onReady) onReady(root);
+}
+function closeModal() {
+modOpen = false;
+$('#modal-root').innerHTML = '';
+if (lastFocus && document.body.contains(lastFocus)) lastFocus.focus();
+}
+document.addEventListener('keydown', (e) => {
+if (e.key === 'Escape' && $('#modal-root').innerHTML) { closeModal(); logger.log('click', 'Escape (cerrar diálogo)'); }
+if (e.altKey && e.shiftKey && (e.key === 'M' || e.key === 'm')) openModerator();
+if (e.key === 'Tab' && $('#modal-root').innerHTML) {
+const f = $$('.modal button, .modal input, .modal select, .modal a', $('#modal-root'));
+if (!f.length) return;
+if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+}
+});
+function openCancelDialog(id) {
+const a = state.myAppts.find((x) => x.id === id);
+if (!a) return;
+openModal(`<h2 id="m-title">¿Cancelar tu cita?</h2>
+<p>${esc(servName(a.service))} · ${esc(dayObj(a.day).label + ' ' + dayObj(a.day).short)} a las ${a.time} en ${esc(sedeName(a.sede))}.</p>
+<p class="small muted">El horario quedará libre para otro paciente. Esta acción no se puede deshacer, pero puedes agendar otra cita cuando quieras.</p>
+<div class="stack"><button class="btn btn-danger-solid" data-action="cancel-yes" data-id="${a.id}">Sí, cancelar cita</button><button class="btn btn-secondary" data-action="modal-close">No, mantener mi cita</button></div>`);
+}
+function openPanelCall(id) {
+const r = state.agenda[state.panel.sede][state.panel.day].find((x) => x.id === id);
+if (!r) return;
+openModal(`<h2 id="m-title">Llamar a ${esc(r.patient)}</h2>
+<p>Cita: <strong>${r.time}</strong> · ${esc(servName(r.service))}</p>
+<p>Celular: <strong id="m-phone">${maskPhone(r.phone)}</strong> <button class="btn btn-ghost btn-sm" data-action="reveal-phone" data-id="${r.id}">Mostrar número</button></p>
+<p class="small muted">Registra el resultado de la llamada:</p>
+<div class="stack">
+<button class="btn btn-primary" data-action="panel-result" data-id="${r.id}" data-result="confirmada">✓ Confirmó asistencia</button>
+<button class="btn btn-secondary" data-action="panel-result" data-id="${r.id}" data-result="reprogramada">↺ Pidió reprogramar</button>
+<button class="btn btn-danger" data-action="panel-result" data-id="${r.id}" data-result="no_contesta">✕ No contesta</button>
+<button class="btn btn-ghost" data-action="modal-close">Cerrar sin registrar</button>
+</div>`);
+}
+function openCallRequest(id) {
+const c = state.callRequests.find((x) => x.id === id);
+if (!c) return;
+const p = state.panel;
+const free = SLOTS.filter((t) => !state.occ[p.sede].d0.has(t));
+openModal(`<h2 id="m-title">Llamada asistida</h2>
+<p>${esc(c.name || 'Paciente sin nombre')} · <strong>${maskPhone(c.phone)}</strong> <button class="btn btn-ghost btn-sm" data-action="reveal-phone-req" data-id="${c.id}">Mostrar número</button></p>
+<p class="small muted">Prefiere la ${c.slot === 'manana' ? 'mañana (9:00–12:00)' : 'tarde (15:00–18:00)'}.</p>
+<div class="field"><label for="m-slot">Horario libre de hoy en ${esc(sedeName(p.sede))}</label>
+<select class="select" id="m-slot" style="width:100%">${free.map((t) => `<option value="${t}">${t}</option>`).join('')}</select></div>
+<div class="stack">
+<button class="btn btn-primary" data-action="req-book" data-id="${c.id}">✓ Agendar la cita por teléfono</button>
+<button class="btn btn-danger" data-action="req-noanswer" data-id="${c.id}">✕ No contesta</button>
+<button class="btn btn-ghost" data-action="modal-close">Cerrar</button>
+</div>`);
+}
+const actions = {
+go: (el) => go(el.dataset.to),
+back: (el) => { logger.log('nav_back', el.dataset.to); go(el.dataset.to); },
+'step1-next': (el) => {
+if (el.getAttribute('aria-disabled') === 'true') { logger.log('blocked_action', 'Continuar (paso 1)'); shakeGuide('guide1'); return; }
+if (state.draft.service === 'urgencia') state.draft.day = 'd0';
+state.conflict = null;
+go('/agendar/2');
+},
+'pick-slot': (el) => {
+state.draft.time = el.dataset.time;
+if (state.conflict && state.conflict.suggestions.indexOf(el.dataset.time) >= 0) logger.log('recovery', 'sugerencia ' + el.dataset.time);
+render({ keepFocus: true });
+const b = $('[data-action="step2-next"]'); if (b) b.focus();
+},
+'busy-slot': (el) => { logger.log('blocked_action', 'horario ocupado ' + el.dataset.time); toast(el.dataset.time + ' está ocupado. Elige un horario libre.'); },
+'next-day': () => {
+const i = DAYS.findIndex((x) => x.key === state.draft.day);
+state.draft.day = DAYS[Math.min(i + 1, DAYS.length - 1)].key; state.draft.time = ''; state.conflict = null; render({ keepFocus: true });
+},
+'step2-next': (el) => {
+const d = state.draft;
+if (el.getAttribute('aria-disabled') === 'true') { logger.log('blocked_action', 'Continuar (paso 2)'); shakeGuide('guide2'); return; }
+if (!state.conflictUsed && d.day === TRAP.day && d.time === TRAP.time) {
+state.conflictUsed = true;
+state.occ[d.sede][d.day].add(d.time);
+state.conflict = { day: d.day, time: d.time, suggestions: slotSuggestions(d.sede, d.day, d.time) };
+d.time = '';
+logger.log('error', 'slot_taken', TRAP.time);
+render({ keepFocus: true });
+const c = $('#conflict'); if (c) { c.setAttribute('tabindex', '-1'); c.focus(); }
+return;
+}
+state.conflict = null;
+if (state.reprogramId) {
+const a = state.myAppts.find((x) => x.id === state.reprogramId);
+if (a) {
+state.occ[a.sede][a.day].delete(a.time);
+removeFromAgenda(a.id);
+Object.assign(a, { sede: d.sede, day: d.day, time: d.time, status: 'reservada', rescheduled: true });
+a.code = makeCode(a);
+state.occ[a.sede][a.day].add(a.time);
+addToAgenda(a);
+state.lastAppt = a; state.reprogramId = null; state.wa = { step: 'idle' }; state.draft = freshDraft();
+logger.log('reprogram_confirmed', a.code, a.day + ' ' + a.time);
+go('/confirmacion');
+}
+return;
+}
+go('/agendar/3');
+},
+'step3-submit': (el) => {
+const d = state.draft;
+if (el.getAttribute('aria-disabled') === 'true') {
+d.touched.name = true; d.touched.phone = true;
+const v = validateDraft();
+logger.log('blocked_action', 'Reservar cita', v.missing.join('|'));
+render({ keepFocus: true }); shakeGuide('guide3');
+const firstBad = !v.nameOk ? '#f-name' : (!v.phoneOk ? '#f-phone' : '#f-consent');
+const fb = $(firstBad); if (fb) fb.focus();
+return;
+}
+if (state.occ[d.sede][d.day].has(d.time)) { // salvaguarda anti-duplicados
+state.conflict = { day: d.day, time: d.time, suggestions: slotSuggestions(d.sede, d.day, d.time) };
+d.time = ''; logger.log('error', 'slot_taken_at_submit'); go('/agendar/2'); return;
+}
+const a = createAppointment(d);
+logger.log('booking_confirmed', a.code, servName(a.service) + ' · ' + sedeName(a.sede) + ' · ' + a.day + ' ' + a.time);
+state.draft = freshDraft();
+go('/confirmacion');
+},
+reprogram: (el) => {
+const a = state.myAppts.find((x) => x.id === el.dataset.id);
+if (!a) return;
+state.reprogramId = a.id;
+Object.assign(state.draft, { service: a.service, sede: a.sede, day: a.day, time: '' });
+state.conflict = null;
+logger.log('reprogram_start', a.code);
+go('/agendar/2');
+},
+'cancel-ask': (el) => openCancelDialog(el.dataset.id),
+'cancel-yes': (el) => {
+const a = state.myAppts.find((x) => x.id === el.dataset.id);
+if (a) { a.status = 'cancelada'; state.occ[a.sede][a.day].delete(a.time); updateAgenda(a.id, { status: 'cancelada' }); logger.log('appointment_cancelled', a.code); }
+closeModal(); toast('Cita cancelada. El horario quedó libre.'); render({ keepFocus: true });
+},
+'modal-close': () => closeModal(),
+'modal-backdrop': (el, e) => { if (e.target === el) closeModal(); },
+'wa-confirm': () => {
+const a = currentWaAppt(); a.status = 'confirmada'; updateAgenda(a.id, { status: 'confirmada' });
+state.wa = { step: 'confirmed' }; logger.log('wa_confirm', a.code); render({ keepFocus: true });
+},
+'wa-reprogram': () => { state.wa = { step: 'reprogram' }; logger.log('wa_reprogram'); render({ keepFocus: true }); },
+'wa-cancel': () => { state.wa = { step: 'cancel-ask' }; logger.log('wa_cancel_ask'); render({ keepFocus: true }); },
+'wa-cancel-no': () => { state.wa = { step: 'idle' }; logger.log('wa_cancel_abort'); render({ keepFocus: true }); },
+'wa-cancel-yes': () => {
+const a = currentWaAppt(); a.status = 'cancelada'; state.occ[a.sede][a.day].delete(a.time); updateAgenda(a.id, { status: 'cancelada' });
+state.wa = { step: 'cancelled' }; logger.log('wa_cancelled', a.code); render({ keepFocus: true });
+},
+'wa-noresponse': () => {
+const a = currentWaAppt(); a.status = 'pendiente'; updateAgenda(a.id, { status: 'pendiente' });
+state.wa = { step: 'noresponse' }; logger.log('wa_noresponse', a.code); render({ keepFocus: true });
+},
+'wa-reset': () => {
+const a = currentWaAppt(); if (a.status !== 'cancelada') { a.status = 'reservada'; updateAgenda(a.id, { status: 'reservada' }); }
+state.wa = { step: 'idle' }; render({ keepFocus: true });
+},
+'call-submit': (el) => {
+const c = state.call;
+if (el.getAttribute('aria-disabled') === 'true') {
+c.touched.phone = true; const v = validateCall();
+logger.log('blocked_action', 'Pedir llamada', v.missing.join('|'));
+render({ keepFocus: true }); shakeGuide('guidec');
+const fb = !v.phoneOk ? $('#c-phone') : null; if (fb) fb.focus();
+return;
+}
+const now = new Date();
+const req = { id: 'R' + Date.now().toString(36), name: c.name.trim(), phone: c.phone.replace(/\D/g, ''), slot: c.slot, status: 'llamada_pendiente', attempts: 0, at: pad(now.getHours()) + ':' + pad(now.getMinutes()) };
+state.callRequests.unshift(req); state.lastCallRequest = req;
+state.call = { name: '', phone: '', slot: '', consent: false, touched: {} };
+logger.log('call_requested', req.slot);
+go('/llamada/ok');
+},
+tab: (el) => { state.panel.tab = el.dataset.tab; logger.log('panel_tab', el.dataset.tab); render({ keepFocus: true }); },
+'panel-call': (el) => { logger.log('panel_call_open', el.dataset.id); openPanelCall(el.dataset.id); },
+'reveal-phone': (el) => {
+const r = state.agenda[state.panel.sede][state.panel.day].find((x) => x.id === el.dataset.id);
+if (r) { $('#m-phone').textContent = fmtPhone(r.phone); el.remove(); logger.log('data_access', 'mostrar celular', r.id); }
+},
+'reveal-phone-req': (el) => {
+const c = state.callRequests.find((x) => x.id === el.dataset.id);
+if (c) { el.previousElementSibling.textContent = fmtPhone(c.phone); el.remove(); logger.log('data_access', 'mostrar celular solicitud', c.id); }
+},
+'panel-result': (el) => {
+const rows = state.agenda[state.panel.sede][state.panel.day];
+const r = rows.find((x) => x.id === el.dataset.id);
+if (!r) return;
+const res = el.dataset.result;
+const wasPending = r.status === 'pendiente' || r.status === 'sin_respuesta';
+if (res === 'no_contesta') {
+r.attempts = (r.attempts || 0) + 1;
+r.status = r.attempts >= 2 ? 'sin_respuesta' : 'pendiente';
+toast(r.attempts >= 2 ? 'Sin respuesta tras 2 intentos: se envía un último WhatsApp y se avisa al gerente.' : 'Intento registrado. Vuelve a llamar más tarde.');
+logger.log('panel_no_answer', r.id, 'intento ' + r.attempts);
+} else {
+r.status = res;
+const mine = state.myAppts.find((a) => a.id === r.id); if (mine) mine.status = res;
+toast(res === 'confirmada' ? 'Cita de ' + r.patient + ' confirmada.' : 'Marcada para reprogramar.');
+logger.log(res === 'confirmada' && wasPending ? 'panel_confirm_pending' : 'panel_result', r.id, res);
+}
+closeModal(); render({ keepFocus: true });
+},
+'call-open': (el) => { logger.log('call_request_open', el.dataset.id); openCallRequest(el.dataset.id); },
+'req-book': (el) => {
+const c = state.callRequests.find((x) => x.id === el.dataset.id); const t = ($('#m-slot') || {}).value;
+if (!c || !t) { toast('No hay horarios libres hoy: ofrece mañana.'); return; }
+const d = freshDraft(); Object.assign(d, { service: 'general', sede: state.panel.sede, day: 'd0', time: t, name: c.name || 'Paciente por teléfono', phone: c.phone, channel: 'llamada', consent: true });
+const a = createAppointment(d, 'telefono'); a.status = 'confirmada'; updateAgenda(a.id, { status: 'confirmada' });
+c.status = 'agendada'; logger.log('call_request_booked', c.id, t);
+closeModal(); toast('Cita agendada por teléfono a las ' + t + '.'); render({ keepFocus: true });
+},
+'req-noanswer': (el) => {
+const c = state.callRequests.find((x) => x.id === el.dataset.id); if (!c) return;
+c.attempts++; c.status = 'no_contesta'; logger.log('call_request_no_answer', c.id, 'intento ' + c.attempts);
+closeModal(); toast(c.attempts >= 2 ? 'Segundo intento sin respuesta: se deja mensaje con el número de la clínica.' : 'Intento registrado. Se reintenta en la misma franja.'); render({ keepFocus: true });
+},
+'ver-tap': () => {
+actions._taps = (actions._taps || 0) + 1;
+clearTimeout(actions._tt); actions._tt = setTimeout(() => { actions._taps = 0; }, 1500);
+if (actions._taps >= 5) { actions._taps = 0; openModerator(); }
+}
+};
+document.addEventListener('click', (e) => {
+const el = e.target.closest('[data-action]');
+if (!el) {
+const a = e.target.closest('a'); if (a) logger.log('click', 'link: ' + a.textContent.trim().slice(0, 60));
+return;
+}
+const act = el.dataset.action;
+if (act !== 'modal-backdrop' && act !== 'ver-tap') logger.log('click', (el.getAttribute('aria-label') || el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60), act);
+if (actions[act]) actions[act](el, e);
+});
+document.addEventListener('change', (e) => {
+const t = e.target; const d = state.draft;
+if (t.name === 'service') { d.service = t.value; if (t.value === 'urgencia') d.day = 'd0'; logger.log('select', 'servicio', t.value); render({ keepFocus: true }); focusName('service', t.value); }
+else if (t.name === 'sede') { d.sede = t.value; d.time = ''; logger.log('select', 'sede', t.value); render({ keepFocus: true }); focusName('sede', t.value); }
+else if (t.name === 'day') { d.day = t.value; d.time = ''; state.conflict = state.conflict && state.conflict.day === t.value ? state.conflict : null; logger.log('select', 'día', t.value); render({ keepFocus: true }); focusName('day', t.value); }
+else if (t.name === 'channel') { d.channel = t.value; logger.log('select', 'canal', t.value); }
+else if (t.name === 'consent') { d.consent = t.checked; logger.log('select', 'consentimiento', String(t.checked)); refreshStep3(); }
+else if (t.name === 'cslot') { state.call.slot = t.value; logger.log('select', 'franja', t.value); refreshCall(); }
+else if (t.name === 'cconsent') { state.call.consent = t.checked; refreshCall(); }
+else if (t.name === 'psede') { state.panel.sede = t.value; logger.log('panel_sede', t.value); render({ keepFocus: true }); }
+else if (t.name === 'pday') { state.panel.day = t.value; logger.log('panel_day', t.value); render({ keepFocus: true }); }
+});
+function focusName(name, value) { const el = $(`input[name="${name}"][value="${value}"]`); if (el) el.focus(); }
+document.addEventListener('input', (e) => {
+const t = e.target; const d = state.draft;
+if (t.name === 'name') { d.name = t.value; refreshStep3(); }
+else if (t.name === 'phone') { t.value = t.value.replace(/[^\d ]/g, ''); d.phone = t.value; if (d.phone.replace(/\D/g, '').length >= 9) d.touched.phone = true; refreshStep3(); }
+else if (t.name === 'cname') { state.call.name = t.value; }
+else if (t.name === 'cphone') { t.value = t.value.replace(/[^\d ]/g, ''); state.call.phone = t.value; if (t.value.replace(/\D/g, '').length >= 9) state.call.touched.phone = true; refreshCall(); }
+});
+document.addEventListener('focusout', (e) => {
+const t = e.target;
+if (t.name === 'name' && t.value) { state.draft.touched.name = true; refreshStep3(); }
+if (t.name === 'phone' && t.value) { state.draft.touched.phone = true; refreshStep3(); }
+if (t.name === 'cphone' && t.value) { state.call.touched.phone = true; refreshCall(); }
+});
+function setFieldError(inputSel, errSel, show, code) {
+const inp = $(inputSel); const err = $(errSel);
+if (!inp || !err) return;
+const was = !err.hidden;
+inp.setAttribute('aria-invalid', String(show)); err.hidden = !show;
+if (show && !was) logger.log('validation_error', code);
+}
+function refreshStep3() {
+if (state.route !== '/agendar/3') return;
+const d = state.draft; const v = validateDraft();
+setFieldError('#f-name', '#e-name', !!d.touched.name && !v.nameOk, 'nombre');
+setFieldError('#f-phone', '#e-phone', !!d.touched.phone && !v.phoneOk, 'celular');
+const b = $('[data-action="step3-submit"]'); if (b) { if (v.ok) b.removeAttribute('aria-disabled'); else b.setAttribute('aria-disabled', 'true'); }
+const g = $('#guide3'); if (g) { g.textContent = guide3Text(v); g.classList.toggle('ok', v.ok); }
+const ck = $('label.check'); if (ck) ck.classList.toggle('is-checked', d.consent);
+}
+function refreshCall() {
+if (state.route !== '/llamada') return;
+const c = state.call; const v = validateCall();
+setFieldError('#c-phone', '#ec-phone', !!c.touched.phone && !v.phoneOk, 'celular_llamada');
+const b = $('[data-action="call-submit"]'); if (b) { if (v.ok) b.removeAttribute('aria-disabled'); else b.setAttribute('aria-disabled', 'true'); }
+const g = $('#guidec'); if (g) { g.textContent = v.ok ? '✓ Todo listo.' : 'Para pedir la llamada falta: ' + v.missing.join(', ') + '.'; g.classList.toggle('ok', v.ok); }
+const ck = $('label.check'); if (ck) ck.classList.toggle('is-checked', c.consent);
+}
+let modOpen = false; let modTimer = null;
+if (params.get('prueba') === '0') store.del('citasegura_testmode');
+const testMode = params.get('prueba') === '1' || store.get('citasegura_testmode', false);
+if (params.get('prueba') === '1') store.set('citasegura_testmode', true);
+function openModerator() { modOpen = true; renderModerator(); }
+function renderModerator() {
+let fab = $('#mod-fab'); let pill = $('#task-pill');
+if ((testMode || modOpen) && !SNAP) {
+if (!fab) { fab = document.createElement('button'); fab.id = 'mod-fab'; fab.className = 'mod-fab'; fab.type = 'button'; fab.textContent = 'Moderador'; fab.addEventListener('click', openModerator); document.body.appendChild(fab); }
+} else if (fab) fab.remove();
+if (logger.current && !SNAP) {
+if (!pill) { pill = document.createElement('div'); pill.id = 'task-pill'; pill.className = 'task-pill'; document.body.appendChild(pill); }
+pill.textContent = '● ' + logger.current.id;
+} else if (pill) pill.remove();
+if (!modOpen) return;
+const L = logger.data; const cur = logger.current;
+const rows = L.tasks.slice(-12).reverse().map((t) => `<tr><td>${esc(t.participant)}</td><td>${t.task}</td><td>${t.resultado}</td><td>${t.tiempo_s}</td><td>${t.errores}</td><td>${t.ayudas}</td></tr>`).join('');
+const html = `<div class="mod"><h2 id="m-title">Moderador · registro de pruebas</h2>
+<p class="small muted">Sesión ${L.sessionId} · ${L.events.length} eventos · ${L.tasks.length} tareas. Los datos se guardan solo en este navegador.</p>
+<div class="field"><label for="mod-p">Código del participante</label><input class="input" id="mod-p" value="${esc(L.participant)}" placeholder="P01"></div>
+<div class="field"><label for="mod-perfil">Perfil</label><select class="select" id="mod-perfil" style="width:100%">
+${['', 'Joven 18–35', 'Adulto 36–49', 'Adulto 50+', 'Recepción'].map((o) => `<option value="${o}" ${L.perfil === o ? 'selected' : ''}>${o || '— elegir —'}</option>`).join('')}</select></div>
+${cur ? `<div class="card"><p style="margin:0"><strong>${TASKS[cur.id].title}</strong></p><p class="timer" id="mod-timer">0,0 s</p>
+<p class="small">Clics: ${cur.clicks} · Errores: ${cur.errors} · Ayudas: ${cur.assists}</p>
+<div class="stack"><button class="btn btn-secondary btn-sm" id="mod-assist">+1 ayuda del moderador</button>
+<button class="btn btn-primary btn-sm" id="mod-ok">Marcar éxito manual</button>
+<button class="btn btn-danger btn-sm" id="mod-fail">Marcar fracaso / abandono</button></div></div>`
+: `<div class="field"><label for="mod-task">Tarea</label><select class="select" id="mod-task" style="width:100%">${Object.keys(TASKS).map((k) => `<option value="${k}">${TASKS[k].title} — ${TASKS[k].perfil}</option>`).join('')}</select></div>
+<p class="scenario" id="mod-scn"></p>
+<button class="btn btn-primary" id="mod-start">Iniciar tarea (lleva a la pantalla inicial)</button>`}
+<h3>Últimas tareas</h3>
+${rows ? `<table><thead><tr><th>Part.</th><th>Tarea</th><th>Resultado</th><th>s</th><th>Err.</th><th>Ayud.</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="small">Aún no hay tareas registradas.</p>'}
+<h3>Descargar evidencia</h3>
+<div class="stack"><button class="btn btn-secondary btn-sm" id="mod-csv-sum">Resumen por tarea (CSV)</button>
+<button class="btn btn-secondary btn-sm" id="mod-csv">Eventos detallados (CSV)</button>
+<button class="btn btn-secondary btn-sm" id="mod-json">Todo en JSON</button>
+<button class="btn btn-ghost btn-sm" id="mod-clear">Borrar registros de este navegador</button>
+<button class="btn btn-primary btn-sm" id="mod-close">Cerrar</button></div></div>`;
+openModal(html, (root) => {
+const pIn = $('#mod-p', root); const perf = $('#mod-perfil', root);
+pIn.addEventListener('input', () => { L.participant = pIn.value.trim(); logger.persist(); });
+perf.addEventListener('change', () => { L.perfil = perf.value; logger.persist(); });
+const sel = $('#mod-task', root); const scn = $('#mod-scn', root);
+if (sel && scn) { const upd = () => { const t = TASKS[sel.value]; scn.innerHTML = '<strong>Lee al participante:</strong> «' + esc(t.scenario) + '» <br><strong>Criterio de éxito:</strong> ' + esc(t.meta); }; sel.addEventListener('change', upd); upd(); }
+const start = $('#mod-start', root);
+if (start) start.addEventListener('click', () => {
+if (!L.participant) { toast('Escribe el código del participante'); pIn.focus(); return; }
+const id = sel.value; prepareTask(id); modOpen = false; closeModal(); logger.startTask(id); go(TASKS[id].start); renderModerator();
+});
+const as = $('#mod-assist', root); if (as) as.addEventListener('click', () => { logger.current.assists++; logger.log('assist', 'moderador'); renderModerator(); });
+const ok = $('#mod-ok', root); if (ok) ok.addEventListener('click', () => logger.endTask('exito', 'manual'));
+const fail = $('#mod-fail', root); if (fail) fail.addEventListener('click', () => logger.endTask('fracaso', 'manual'));
+$('#mod-csv-sum', root).addEventListener('click', () => download('citasegura_resumen_tareas.csv', logger.csv(L.tasks) || 'sin datos', 'text/csv;charset=utf-8'));
+$('#mod-csv', root).addEventListener('click', () => download('citasegura_eventos.csv', logger.csv(L.events) || 'sin datos', 'text/csv;charset=utf-8'));
+$('#mod-json', root).addEventListener('click', () => download('citasegura_logs.json', JSON.stringify(L, null, 2), 'application/json'));
+$('#mod-clear', root).addEventListener('click', () => { if (window.confirm('¿Borrar todos los registros guardados en este navegador? Descarga antes el CSV.')) { logger.data = { sessionId: 'S' + Date.now().toString(36).toUpperCase(), participant: '', perfil: '', events: [], tasks: [] }; logger.current = null; logger.persist(); renderModerator(); } });
+$('#mod-close', root).addEventListener('click', () => { modOpen = false; closeModal(); });
+clearInterval(modTimer);
+if (logger.current) modTimer = setInterval(() => { const tEl = $('#mod-timer'); if (!tEl || !logger.current) { clearInterval(modTimer); return; } tEl.textContent = ((Date.now() - logger.current.startedAt) / 1000).toFixed(1).replace('.', ',') + ' s'; }, 200);
+});
+}
+function prepareTask(id) {
+if (id === 'T1' || id === 'T3') { state.draft = freshDraft(); state.conflictUsed = false; state.call = { name: '', phone: '', slot: '', consent: false, touched: {} }; }
+if (id === 'T2') { const a = currentWaAppt(); if (a.status !== 'cancelada') { a.status = 'reservada'; updateAgenda(a.id, { status: 'reservada' }); } state.wa = { step: 'idle' }; }
+if (id === 'T4') { if (!state.myAppts.some((a) => a.status !== 'cancelada')) seedAppointment(); state.reprogramId = null; }
+if (id === 'T5') { state.agenda = buildAgenda(); state.myAppts.forEach(addToAgenda); state.panel = { sede: 'sjm', day: 'd0', tab: 'todas' }; }
+}
+function applySnap(name) {
+const d = state.draft;
+const base = () => Object.assign(d, { service: 'urgencia', sede: 'sjm', day: 'd0' });
+const filled = () => { base(); Object.assign(d, { time: '10:30', name: 'Diego Ramos', phone: '987654321', channel: 'whatsapp', consent: true }); };
+const booked = () => { filled(); createAppointment(d); state.draft = freshDraft(); };
+switch (name) {
+case 'paso1': base(); break;
+case 'paso2': base(); d.time = '10:30'; break;
+case 'paso2-error': base(); state.conflictUsed = true; state.occ.sjm.d0.add('11:00'); state.conflict = { day: 'd0', time: '11:00', suggestions: slotSuggestions('sjm', 'd0', '11:00') }; break;
+case 'paso3-incompleto': base(); Object.assign(d, { time: '10:30', name: 'Diego Ramos', phone: '98765', consent: false, touched: { name: true, phone: true } }); break;
+case 'paso3-ok': filled(); break;
+case 'confirmacion': booked(); break;
+case 'mis-citas': booked(); break;
+case 'reprogramar': booked(); { const a = state.myAppts[0]; state.reprogramId = a.id; Object.assign(state.draft, { service: a.service, sede: a.sede, day: 'd1', time: '' }); } break;
+case 'cancelar': booked(); break;
+case 'whatsapp': booked(); break;
+case 'whatsapp-confirmado': booked(); actions['wa-confirm'](); break;
+case 'whatsapp-sin-respuesta': booked(); actions['wa-noresponse'](); break;
+case 'llamada-error': Object.assign(state.call, { phone: '98712', slot: '', touched: { phone: true } }); break;
+case 'llamada-ok': state.lastCallRequest = { id: 'R1', name: 'Rosa Huamán', phone: '976543210', slot: 'manana', status: 'llamada_pendiente', attempts: 0, at: '08:12' }; state.callRequests.unshift(state.lastCallRequest); break;
+case 'recepcion': booked(); { const a = state.myAppts[0]; a.status = 'confirmada'; updateAgenda(a.id, { status: 'confirmada' }); } break;
+case 'recepcion-llamar': booked(); break;
+case 'recepcion-solicitudes': state.callRequests.unshift({ id: 'R1', name: 'Rosa Huamán', phone: '976543210', slot: 'manana', status: 'llamada_pendiente', attempts: 0, at: '08:12' }); state.panel.tab = 'llamadas'; break;
+default: break;
+}
+}
+if (params.get('captura') === '1') document.documentElement.classList.add('captura');
+if (SNAP) applySnap(SNAP);
+if (!window.location.hash) window.history.replaceState(null, '', '#/inicio');
+render();
+if (SNAP === 'cancelar') openCancelDialog(state.myAppts[0].id);
+if (SNAP === 'recepcion-llamar') { const r = state.agenda.sjm.d0.find((x) => x.patient === 'Elena Vargas'); if (r) openPanelCall(r.id); }
+if (testMode && !SNAP && !logger.data.participant) setTimeout(openModerator, 300);
+})();
+</script>
+</body>
+</html>
